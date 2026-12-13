@@ -46,6 +46,13 @@
     .admin-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
     @media(max-width:650px){#adminPanel{padding:10px}.admin-wrap.manage{padding:16px}.admin-grid{grid-template-columns:1fr}.admin-row{align-items:flex-start;flex-direction:column}.admin-row-actions{width:100%}}
 
+
+    /* صور الهوية البصرية للموقع */
+    body{background-image:radial-gradient(ellipse at 85% 0%,rgba(58,94,150,.18),transparent 38%),linear-gradient(rgba(10,16,32,.88),rgba(10,16,32,.94)),url('background.png');background-size:auto,auto,cover;background-position:center,center,center;background-attachment:scroll,scroll,fixed}
+    .hero-banner{background-image:linear-gradient(110deg,rgba(10,16,32,.38),rgba(10,16,32,.86)),url('hero-banner.png');background-size:cover;background-position:center}
+    .how-visual{margin:24px 0 8px;border:1px solid var(--line);border-radius:20px;overflow:hidden;background:var(--panel);box-shadow:0 18px 45px #0003}
+    .how-visual img{display:block;width:100%;max-height:290px;object-fit:cover;object-position:center}
+    @media(max-width:580px){.how-visual img{max-height:190px}}
   </style>
 </head>
 <body>
@@ -80,6 +87,7 @@
     </section>
     <section class="section" id="how">
       <div class="container"><div class="section-kicker">طريقة بسيطة وواضحة</div><h2>كيف يعمل الطلب؟</h2><p class="section-sub">ثلاث خطوات تفصلك عن الحصول على المنتج.</p>
+        <div class="how-visual"><img src="how-it-works.png" alt="خطوات الطلب من المتجر"></div>
         <div class="steps"><article class="step"><div class="step-no">01</div><h3>اختر منتجك</h3><p>تصفح المنتجات والتفاصيل والأسعار، ثم أضف ما يناسبك إلى السلة.</p></article><article class="step"><div class="step-no">02</div><h3>أرسل طلبك</h3><p>اضغط على الطلب عبر واتساب لتصلنا تفاصيل المنتج أو المنتجات التي اخترتها.</p></article><article class="step"><div class="step-no">03</div><h3>أكمل التنسيق</h3><p>نتواصل معك لتأكيد التفاصيل وطريقة استلام المنتج وإتمام الطلب.</p></article></div>
       </div>
     </section>
