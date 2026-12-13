@@ -20,6 +20,17 @@
     footer{margin-top:55px;border-top:1px solid var(--line);background:#080e1b;padding:35px 0}.footer-inner{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}.footer-inner p{color:var(--muted);font-size:12px;margin:5px 0}.footer-links{display:flex;gap:16px;flex-wrap:wrap}.footer-links a{color:var(--muted);font-size:12px;text-decoration:none}.float-wa{position:fixed;bottom:22px;left:22px;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:#1dbf73;color:#fff;text-decoration:none;font-size:24px;box-shadow:0 10px 30px #0005;z-index:15}.drawer-backdrop{position:fixed;inset:0;background:#0009;z-index:40;opacity:0;visibility:hidden;transition:.2s}.drawer-backdrop.show{opacity:1;visibility:visible}.cart-drawer{position:fixed;z-index:41;top:0;left:0;height:100%;width:min(420px,100%);background:#101a2d;border-right:1px solid var(--line);padding:23px;transform:translateX(-105%);transition:.25s;display:flex;flex-direction:column}.cart-drawer.show{transform:translateX(0)}.drawer-head{display:flex;justify-content:space-between;align-items:center}.icon-btn{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:7px 11px}.cart-items{overflow:auto;flex:1;margin:20px 0}.cart-item{display:flex;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}.cart-item small{color:var(--muted)}.remove{background:none;border:0;color:#ff9292}.cart-total{display:flex;justify-content:space-between;margin:15px 0;font-weight:800}.notice{position:fixed;bottom:22px;right:22px;z-index:60;background:#1c2b45;border:1px solid #f0c86966;color:var(--text);padding:12px 17px;border-radius:12px;box-shadow:0 12px 35px #0005;opacity:0;transform:translateY(12px);pointer-events:none;transition:.2s}.notice.show{opacity:1;transform:translateY(0)}
     @media(max-width:850px){.navlinks{display:none}.products{grid-template-columns:repeat(2,1fr)}.toolbar{grid-template-columns:1fr 1fr}.toolbar input{grid-column:1/-1}.reviews{grid-template-columns:1fr 1fr}}
     @media(max-width:580px){.container{width:min(100% - 28px,1160px)}.nav{height:68px}.brand{font-size:16px}.brand-mark{width:37px;height:37px}.nav-actions .contact-btn{display:none}.hero{padding:28px 0 25px}.hero-banner{min-height:350px;border-radius:22px;padding:25px 20px}.hero h1{font-size:34px}.trust{gap:9px 15px}.section{padding:35px 0}.section-head{align-items:start;flex-direction:column}.toolbar{grid-template-columns:1fr 1fr;gap:8px}.products{grid-template-columns:1fr}.product-art{height:165px}.steps,.reviews{grid-template-columns:1fr}.product-desc{min-height:0}.features{min-height:0}.footer-inner{align-items:start;flex-direction:column}}
+  
+    #adminPanel{display:none;position:fixed;inset:0;z-index:100;background:#080e1b;overflow:auto;padding:24px}
+    #adminPanel.show{display:block}
+    .admin-wrap{width:min(560px,100%);margin:7vh auto;background:#111b30;border:1px solid var(--line);border-radius:22px;padding:25px}
+    .admin-wrap h2{margin-top:0;color:var(--gold)}
+    .admin-note{color:var(--muted);font-size:13px}
+    .admin-form{display:grid;gap:12px;margin-top:18px}
+    .admin-form button{width:100%}
+    .admin-status{min-height:24px;color:var(--gold);font-size:13px}
+    .admin-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+
   </style>
 </head>
 <body>
@@ -65,6 +76,25 @@
   <div class="drawer-backdrop" id="drawerBackdrop"></div>
   <aside class="cart-drawer" id="cartDrawer" aria-label="سلة التسوق" aria-hidden="true"><div class="drawer-head"><h2>سلة التسوق</h2><button class="icon-btn" id="closeCart" aria-label="إغلاق السلة">✕</button></div><div class="cart-items" id="cartItems"></div><div class="cart-total"><span>الإجمالي التقريبي</span><span id="cartTotal">0 ر.س</span></div><button class="btn btn-gold" id="checkoutCart">إرسال الطلب عبر واتساب</button></aside>
   <div class="notice" id="notice" role="status" aria-live="polite"></div>
+
+  <section id="adminPanel" aria-label="لوحة تحكم المالك">
+    <div class="admin-wrap">
+      <div class="admin-top"><h2>لوحة تحكم المالك</h2><button class="icon-btn" id="adminClose" type="button">إغلاق ✕</button></div>
+      <p class="admin-note">سجّل الدخول بحساب المالك الذي أنشأته في Supabase.</p>
+      <form class="admin-form" id="adminLoginForm">
+        <input class="field" id="adminEmail" type="email" autocomplete="username" placeholder="البريد الإلكتروني" required>
+        <input class="field" id="adminPassword" type="password" autocomplete="current-password" placeholder="كلمة المرور" required>
+        <button class="btn btn-gold" id="adminLoginButton" type="submit">تسجيل الدخول</button>
+      </form>
+      <p class="admin-status" id="adminStatus" role="status"></p>
+      <div id="adminWelcome" hidden>
+        <p>تم التحقق من حساب المالك بنجاح.</p>
+        <p class="admin-note">الخطوة التالية ستكون إضافة أدوات إدارة المنتجات والتصنيفات والأسئلة الشائعة.</p>
+        <button class="btn btn-ghost" id="adminLogout" type="button">تسجيل الخروج</button>
+      </div>
+    </div>
+  </section>
+
   <script type="module">
     import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
@@ -180,6 +210,60 @@
       renderReviews();
       renderCart();
     }
+
+    function openAdmin(){
+      $("adminPanel").classList.add("show");
+      document.body.style.overflow="hidden";
+      $("adminStatus").textContent="";
+    }
+    function closeAdmin(){
+      $("adminPanel").classList.remove("show");
+      document.body.style.overflow="";
+      if(location.hash==="#admin") history.replaceState(null,"",location.pathname+location.search);
+    }
+    async function verifyOwner(user){
+      const {data,error}=await supabase.from("store_owners").select("user_id").eq("user_id",user.id).maybeSingle();
+      if(error) throw error;
+      return !!data;
+    }
+    $("adminLoginForm").addEventListener("submit",async e=>{
+      e.preventDefault();
+      const button=$("adminLoginButton");
+      button.disabled=true;
+      $("adminStatus").textContent="جارٍ التحقق من بيانات الدخول...";
+      try{
+        const {data,error}=await supabase.auth.signInWithPassword({
+          email:$("adminEmail").value.trim(),
+          password:$("adminPassword").value
+        });
+        if(error) throw error;
+        const isOwner=await verifyOwner(data.user);
+        if(!isOwner){
+          await supabase.auth.signOut();
+          throw new Error("هذا الحساب غير مسجل كمالك للمتجر.");
+        }
+        $("adminLoginForm").hidden=true;
+        $("adminWelcome").hidden=false;
+        $("adminStatus").textContent="تم تسجيل الدخول والتحقق من صلاحية المالك.";
+      }catch(error){
+        $("adminStatus").textContent=error.message||"تعذر تسجيل الدخول.";
+      }finally{button.disabled=false;}
+    });
+    $("adminLogout").addEventListener("click",async()=>{
+      await supabase.auth.signOut();
+      $("adminLoginForm").hidden=false;
+      $("adminWelcome").hidden=true;
+      $("adminPassword").value="";
+      $("adminStatus").textContent="تم تسجيل الخروج.";
+    });
+    $("adminClose").addEventListener("click",closeAdmin);
+    function checkAdminHash(){if(location.hash==="#admin")openAdmin();}
+    window.addEventListener("hashchange",checkAdminHash);
+    document.addEventListener("keydown",e=>{
+      if(e.ctrlKey&&e.shiftKey&&e.key.toLowerCase()==="a"){e.preventDefault();location.hash="admin";}
+      if(e.key==="Escape"&&$("adminPanel").classList.contains("show"))closeAdmin();
+    });
+
     $("searchInput").addEventListener("input",renderProducts);$("categoryFilter").addEventListener("change",renderProducts);$("sortSelect").addEventListener("change",renderProducts);$("openCart").addEventListener("click",()=>toggleCart(true));$("closeCart").addEventListener("click",()=>toggleCart(false));$("drawerBackdrop").addEventListener("click",()=>toggleCart(false));$("checkoutCart").addEventListener("click",checkoutCart);window.addEventListener("hashchange",highlightHash);init().catch(error=>{console.error("Supabase connection error:",error);notify("تعذر تحميل بيانات المتجر. تحقق من اتصال Supabase وسياسات القراءة.");});
   </script>
 </body>
