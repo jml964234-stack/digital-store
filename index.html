@@ -31,6 +31,21 @@
     .admin-status{min-height:24px;color:var(--gold);font-size:13px}
     .admin-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
 
+
+    .admin-wrap.manage{width:min(1000px,100%);margin:2vh auto}
+    .admin-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+    .admin-tabs button.active{background:var(--gold);color:#172033}
+    .admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .admin-grid .wide{grid-column:1/-1}
+    .admin-list{display:grid;gap:9px;margin-top:18px}
+    .admin-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px;background:#0d1729;border:1px solid var(--line);border-radius:12px}
+    .admin-row small{display:block;color:var(--muted)}
+    .admin-row-actions{display:flex;gap:7px;flex-shrink:0}
+    .admin-row-actions button{padding:7px 10px}
+    .admin-section{display:none}.admin-section.active{display:block}
+    .admin-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+    @media(max-width:650px){#adminPanel{padding:10px}.admin-wrap.manage{padding:16px}.admin-grid{grid-template-columns:1fr}.admin-row{align-items:flex-start;flex-direction:column}.admin-row-actions{width:100%}}
+
   </style>
 </head>
 <body>
@@ -88,9 +103,48 @@
       </form>
       <p class="admin-status" id="adminStatus" role="status"></p>
       <div id="adminWelcome" hidden>
-        <p>تم التحقق من حساب المالك بنجاح.</p>
-        <p class="admin-note">الخطوة التالية ستكون إضافة أدوات إدارة المنتجات والتصنيفات والأسئلة الشائعة.</p>
-        <button class="btn btn-ghost" id="adminLogout" type="button">تسجيل الخروج</button>
+        <div class="admin-wrap manage" style="margin:0;padding:0;border:0;background:transparent">
+          <p class="admin-note">تم التحقق من صلاحية المالك. التغييرات تحفظ مباشرة في قاعدة البيانات.</p>
+          <div class="admin-tabs">
+            <button class="btn btn-ghost active" data-admin-tab="products" type="button">المنتجات</button>
+            <button class="btn btn-ghost" data-admin-tab="categories" type="button">التصنيفات</button>
+            <button class="btn btn-ghost" data-admin-tab="faq" type="button">الأسئلة الشائعة</button>
+          </div>
+          <section class="admin-section active" id="admin-products">
+            <h3>إضافة / تعديل منتج</h3>
+            <form id="productForm" class="admin-grid">
+              <input type="hidden" id="editProductId">
+              <input class="field" id="pName" placeholder="اسم المنتج" required>
+              <select class="field" id="pCategory" required></select>
+              <input class="field" id="pPrice" type="number" min="0" step="0.01" placeholder="السعر الحالي" required>
+              <input class="field" id="pOldPrice" type="number" min="0" step="0.01" placeholder="السعر السابق (اختياري)">
+              <input class="field" id="pIcon" placeholder="أيقونة المنتج، مثال 📦" value="📦">
+              <input class="field" id="pImage" type="url" placeholder="رابط صورة المنتج (اختياري)">
+              <textarea class="field wide" id="pDescription" rows="2" placeholder="وصف المنتج"></textarea>
+              <textarea class="field wide" id="pFeatures" rows="3" placeholder="مميزات المنتج — كل ميزة في سطر"></textarea>
+              <label class="admin-note wide"><input type="checkbox" id="pAvailable" checked> المنتج متاح للبيع</label>
+              <div class="admin-actions wide"><button class="btn btn-gold" type="submit" id="productSave">حفظ المنتج</button><button class="btn btn-ghost" type="button" id="productCancel">مسح الحقول</button></div>
+            </form>
+            <div class="admin-list" id="adminProductList"></div>
+          </section>
+          <section class="admin-section" id="admin-categories">
+            <h3>إدارة التصنيفات</h3>
+            <form id="categoryForm" class="admin-grid"><input class="field" id="categoryName" placeholder="اسم التصنيف الجديد" required><button class="btn btn-gold" type="submit">إضافة تصنيف</button></form>
+            <div class="admin-list" id="adminCategoryList"></div>
+          </section>
+          <section class="admin-section" id="admin-faq">
+            <h3>إدارة الأسئلة الشائعة</h3>
+            <form id="faqForm" class="admin-grid">
+              <input type="hidden" id="editFaqId">
+              <input class="field wide" id="faqQuestion" placeholder="السؤال" required>
+              <textarea class="field wide" id="faqAnswer" rows="3" placeholder="الإجابة" required></textarea>
+              <input class="field" id="faqOrder" type="number" min="0" value="0" placeholder="ترتيب العرض">
+              <div class="admin-actions"><button class="btn btn-gold" type="submit" id="faqSave">حفظ السؤال</button><button class="btn btn-ghost" type="button" id="faqCancel">مسح الحقول</button></div>
+            </form>
+            <div class="admin-list" id="adminFaqList"></div>
+          </section>
+          <div class="admin-actions"><button class="btn btn-ghost" id="adminRefresh" type="button">تحديث البيانات</button><button class="btn btn-ghost" id="adminLogout" type="button">تسجيل الخروج</button></div>
+        </div>
       </div>
     </div>
   </section>
@@ -226,6 +280,93 @@
       if(error) throw error;
       return !!data;
     }
+
+    let ADMIN_CATEGORIES = [];
+    function adminMessage(message){$("adminStatus").textContent=message;}
+    function switchAdminTab(name){
+      document.querySelectorAll("[data-admin-tab]").forEach(b=>b.classList.toggle("active",b.dataset.adminTab===name));
+      document.querySelectorAll(".admin-section").forEach(s=>s.classList.toggle("active",s.id==="admin-"+name));
+    }
+    async function refreshAdminData(){
+      try{
+        const [c,p,f]=await Promise.all([
+          supabase.from("categories").select("id,name").order("name"),
+          supabase.from("products").select("*, categories(name)").order("created_at",{ascending:false}),
+          supabase.from("faq").select("id,question,answer,sort_order").order("sort_order",{ascending:true})
+        ]);
+        for(const r of [c,p,f])if(r.error)throw r.error;
+        ADMIN_CATEGORIES=c.data||[];
+        PRODUCTS=(p.data||[]).map(x=>({id:String(x.id),name:x.name||"",category:x.categories?.name||"عام",categoryId:x.category_id,price:Number(x.price||0),oldPrice:Number(x.old_price||0),icon:x.icon||"📦",imageUrl:x.image_url||"",description:x.description||"",features:Array.isArray(x.features)?x.features:[],available:!!x.available}));
+        FAQ=(f.data||[]).map(x=>({id:x.id,q:x.question||"",a:x.answer||"",sortOrder:x.sort_order||0}));
+        renderCategories();renderProducts();renderFAQ();renderCart();
+        renderAdminLists();fillProductCategories();
+        adminMessage("تم تحديث بيانات الإدارة.");
+      }catch(e){adminMessage("تعذر تحديث البيانات: "+(e.message||e));}
+    }
+    function fillProductCategories(selected){
+      $("pCategory").innerHTML=ADMIN_CATEGORIES.map(c=>'<option value="'+c.id+'">'+escapeHtml(c.name)+'</option>').join("");
+      if(selected)$("pCategory").value=String(selected);
+    }
+    function renderAdminLists(){
+      $("adminProductList").innerHTML=PRODUCTS.map(p=>'<div class="admin-row"><div><strong>'+escapeHtml(p.name)+'</strong><small>'+escapeHtml(p.category)+' · '+money(p.price)+' · '+(p.available?"متاح":"غير متاح")+'</small></div><div class="admin-row-actions"><button class="btn btn-ghost" data-edit-product="'+p.id+'">تعديل</button><button class="btn btn-ghost" data-delete-product="'+p.id+'">حذف</button></div></div>').join("")||'<p class="admin-note">لا توجد منتجات.</p>';
+      $("adminCategoryList").innerHTML=ADMIN_CATEGORIES.map(c=>'<div class="admin-row"><strong>'+escapeHtml(c.name)+'</strong><div class="admin-row-actions"><button class="btn btn-ghost" data-delete-category="'+c.id+'">حذف</button></div></div>').join("")||'<p class="admin-note">لا توجد تصنيفات.</p>';
+      $("adminFaqList").innerHTML=FAQ.map(f=>'<div class="admin-row"><div><strong>'+escapeHtml(f.q)+'</strong><small>'+escapeHtml(f.a)+'</small></div><div class="admin-row-actions"><button class="btn btn-ghost" data-edit-faq="'+f.id+'">تعديل</button><button class="btn btn-ghost" data-delete-faq="'+f.id+'">حذف</button></div></div>').join("")||'<p class="admin-note">لا توجد أسئلة.</p>';
+    }
+    function clearProductForm(){
+      $("productForm").reset();$("editProductId").value="";$("pIcon").value="📦";$("pAvailable").checked=true;$("productSave").textContent="حفظ المنتج";fillProductCategories();
+    }
+    function editProduct(id){
+      const p=PRODUCTS.find(x=>x.id===String(id));if(!p)return;
+      $("editProductId").value=p.id;$("pName").value=p.name;$("pPrice").value=p.price;$("pOldPrice").value=p.oldPrice||"";$("pIcon").value=p.icon;$("pImage").value=p.imageUrl;$("pDescription").value=p.description;$("pFeatures").value=p.features.join("\n");$("pAvailable").checked=p.available;fillProductCategories(p.categoryId);$("productSave").textContent="حفظ التعديلات";$("productForm").scrollIntoView({behavior:"smooth",block:"start"});
+    }
+    $("productForm").addEventListener("submit",async e=>{
+      e.preventDefault();
+      if(!ADMIN_CATEGORIES.length){adminMessage("أضف تصنيفاً أولاً قبل إضافة المنتجات.");return;}
+      const id=$("editProductId").value;
+      const payload={name:$("pName").value.trim(),category_id:Number($("pCategory").value),price:Number($("pPrice").value),old_price:Number($("pOldPrice").value||0),icon:$("pIcon").value.trim()||"📦",image_url:$("pImage").value.trim()||null,description:$("pDescription").value.trim(),features:$("pFeatures").value.split("\n").map(x=>x.trim()).filter(Boolean),available:$("pAvailable").checked};
+      try{
+        const result=id?await supabase.from("products").update(payload).eq("id",id):await supabase.from("products").insert(payload);
+        if(result.error)throw result.error;
+        clearProductForm();await refreshAdminData();adminMessage(id?"تم تعديل المنتج بنجاح.":"تمت إضافة المنتج بنجاح.");
+      }catch(err){adminMessage("تعذر حفظ المنتج: "+(err.message||err));}
+    });
+    $("productCancel").addEventListener("click",clearProductForm);
+    $("adminProductList").addEventListener("click",async e=>{
+      const edit=e.target.closest("[data-edit-product]");if(edit){editProduct(edit.dataset.editProduct);return;}
+      const del=e.target.closest("[data-delete-product]");if(del&&confirm("هل تريد حذف هذا المنتج نهائياً؟")){
+        const {error}=await supabase.from("products").delete().eq("id",del.dataset.deleteProduct);
+        if(error)adminMessage("تعذر حذف المنتج: "+error.message);else{await refreshAdminData();adminMessage("تم حذف المنتج.");}
+      }
+    });
+    $("categoryForm").addEventListener("submit",async e=>{
+      e.preventDefault();const name=$("categoryName").value.trim();if(!name)return;
+      const {error}=await supabase.from("categories").insert({name});
+      if(error)adminMessage("تعذر إضافة التصنيف: "+error.message);else{$("categoryForm").reset();await refreshAdminData();adminMessage("تمت إضافة التصنيف.");}
+    });
+    $("adminCategoryList").addEventListener("click",async e=>{
+      const b=e.target.closest("[data-delete-category]");if(!b)return;
+      if(!confirm("حذف التصنيف؟ يجب نقل منتجاته أو حذفها أولاً."))return;
+      const {error}=await supabase.from("categories").delete().eq("id",b.dataset.deleteCategory);
+      if(error)adminMessage("تعذر حذف التصنيف. قد تكون هناك منتجات مرتبطة به: "+error.message);else{await refreshAdminData();adminMessage("تم حذف التصنيف.");}
+    });
+    function clearFaqForm(){$("faqForm").reset();$("editFaqId").value="";$("faqOrder").value="0";$("faqSave").textContent="حفظ السؤال";}
+    function editFaq(id){const f=FAQ.find(x=>String(x.id)===String(id));if(!f)return;$("editFaqId").value=f.id;$("faqQuestion").value=f.q;$("faqAnswer").value=f.a;$("faqOrder").value=f.sortOrder;$("faqSave").textContent="حفظ التعديلات";$("faqForm").scrollIntoView({behavior:"smooth",block:"start"});}
+    $("faqForm").addEventListener("submit",async e=>{
+      e.preventDefault();const id=$("editFaqId").value;const payload={question:$("faqQuestion").value.trim(),answer:$("faqAnswer").value.trim(),sort_order:Number($("faqOrder").value||0)};
+      const result=id?await supabase.from("faq").update(payload).eq("id",id):await supabase.from("faq").insert(payload);
+      if(result.error)adminMessage("تعذر حفظ السؤال: "+result.error.message);else{clearFaqForm();await refreshAdminData();adminMessage(id?"تم تعديل السؤال.":"تمت إضافة السؤال.");}
+    });
+    $("faqCancel").addEventListener("click",clearFaqForm);
+    $("adminFaqList").addEventListener("click",async e=>{
+      const edit=e.target.closest("[data-edit-faq]");if(edit){editFaq(edit.dataset.editFaq);return;}
+      const del=e.target.closest("[data-delete-faq]");if(del&&confirm("حذف السؤال نهائياً؟")){
+        const {error}=await supabase.from("faq").delete().eq("id",del.dataset.deleteFaq);
+        if(error)adminMessage("تعذر حذف السؤال: "+error.message);else{await refreshAdminData();adminMessage("تم حذف السؤال.");}
+      }
+    });
+    document.querySelectorAll("[data-admin-tab]").forEach(b=>b.addEventListener("click",()=>switchAdminTab(b.dataset.adminTab)));
+    $("adminRefresh").addEventListener("click",refreshAdminData);
+
     $("adminLoginForm").addEventListener("submit",async e=>{
       e.preventDefault();
       const button=$("adminLoginButton");
@@ -244,6 +385,7 @@
         }
         $("adminLoginForm").hidden=true;
         $("adminWelcome").hidden=false;
+        await refreshAdminData();
         $("adminStatus").textContent="تم تسجيل الدخول والتحقق من صلاحية المالك.";
       }catch(error){
         $("adminStatus").textContent=error.message||"تعذر تسجيل الدخول.";
