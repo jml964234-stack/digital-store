@@ -48,7 +48,7 @@
 
 
     /* صور الهوية البصرية للموقع */
-    body{background-image:radial-gradient(ellipse at 85% 0%,rgba(58,94,150,.18),transparent 38%),linear-gradient(rgba(10,16,32,.88),rgba(10,16,32,.94)),url('background.png');background-size:auto,auto,cover;background-position:center,center,center;background-attachment:scroll,scroll,fixed}
+    body{background-image:radial-gradient(ellipse at 85% 0%,rgba(58,94,150,.18),transparent 38%);background-attachment:scroll}
     .hero-banner{background-image:linear-gradient(110deg,rgba(10,16,32,.38),rgba(10,16,32,.86)),url('hero-banner.png');background-size:cover;background-position:center}
     .how-visual{margin:24px 0 8px;border:1px solid var(--line);border-radius:20px;overflow:hidden;background:var(--panel);box-shadow:0 18px 45px #0003}
     .how-visual img{display:block;width:100%;max-height:290px;object-fit:cover;object-position:center}
@@ -58,7 +58,7 @@
 <body>
   <header class="topbar">
     <div class="container nav">
-      <a class="brand" href="#"><span class="brand-mark"><img src="Logo.png" alt="شعار المتجر"></span><span id="storeName">متجر رقمي</span></a>
+      <a class="brand" href="#"><span class="brand-mark"><img src="logo.png" alt="شعار المتجر" decoding="async"></span><span id="storeName">متجر رقمي</span></a>
       <nav class="navlinks" aria-label="التنقل الرئيسي"><a href="#products">المنتجات</a><a href="#how">كيف يعمل؟</a><a href="#faq">الأسئلة الشائعة</a></nav>
       <div class="nav-actions"><button class="btn btn-ghost cart-button" id="openCart">السلة <span class="cart-count" id="cartCount">0</span></button><a class="btn btn-gold contact-btn" href="#contact">تواصل معنا</a></div>
     </div>
@@ -87,14 +87,14 @@
     </section>
     <section class="section" id="how">
       <div class="container"><div class="section-kicker">طريقة بسيطة وواضحة</div><h2>كيف يعمل الطلب؟</h2><p class="section-sub">ثلاث خطوات تفصلك عن الحصول على المنتج.</p>
-        <div class="how-visual"><img src="how-it-works.png" alt="خطوات الطلب من المتجر"></div>
+        <div class="how-visual"><img src="how-it-works.png" alt="خطوات الطلب من المتجر" loading="lazy" decoding="async"></div>
         <div class="steps"><article class="step"><div class="step-no">01</div><h3>اختر منتجك</h3><p>تصفح المنتجات والتفاصيل والأسعار، ثم أضف ما يناسبك إلى السلة.</p></article><article class="step"><div class="step-no">02</div><h3>أرسل طلبك</h3><p>اضغط على الطلب عبر واتساب لتصلنا تفاصيل المنتج أو المنتجات التي اخترتها.</p></article><article class="step"><div class="step-no">03</div><h3>أكمل التنسيق</h3><p>نتواصل معك لتأكيد التفاصيل وطريقة استلام المنتج وإتمام الطلب.</p></article></div>
       </div>
     </section>
     <section class="section" id="reviewsSection"><div class="container"><div class="section-kicker">تجارب العملاء</div><h2>ماذا يقول عملاؤنا؟</h2><div class="reviews" id="reviewsGrid"></div></div></section>
     <section class="section" id="faq"><div class="container"><div class="section-kicker">هل لديك سؤال؟</div><h2>الأسئلة الشائعة</h2><div class="faq-list" id="faqList"></div></div></section>
   </main>
-  <footer id="contact"><div class="container footer-inner"><div><a class="brand" href="#"><span class="brand-mark"><img src="Logo.png" alt="شعار المتجر"></span><span id="footerName">متجر رقمي</span></a><p>© <span id="year"></span> جميع الحقوق محفوظة.</p></div><div class="footer-links"><a id="emailLink" href="mailto:">البريد الإلكتروني</a><a id="instagramLink" href="#" target="_blank" rel="noopener">إنستقرام</a><a id="tiktokLink" href="#" target="_blank" rel="noopener">تيك توك</a><a id="snapLink" href="#" target="_blank" rel="noopener">سناب شات</a></div></div></footer>
+  <footer id="contact"><div class="container footer-inner"><div><a class="brand" href="#"><span class="brand-mark"><img src="logo.png" alt="شعار المتجر" decoding="async"></span><span id="footerName">متجر رقمي</span></a><p>© <span id="year"></span> جميع الحقوق محفوظة.</p></div><div class="footer-links"><a id="emailLink" href="mailto:">البريد الإلكتروني</a><a id="instagramLink" href="#" target="_blank" rel="noopener">إنستقرام</a><a id="tiktokLink" href="#" target="_blank" rel="noopener">تيك توك</a><a id="snapLink" href="#" target="_blank" rel="noopener">سناب شات</a></div></div></footer>
   <a class="float-wa" id="floatingWhatsApp" href="#" aria-label="تواصل عبر واتساب">◉</a>
   <div class="drawer-backdrop" id="drawerBackdrop"></div>
   <aside class="cart-drawer" id="cartDrawer" aria-label="سلة التسوق" aria-hidden="true"><div class="drawer-head"><h2>سلة التسوق</h2><button class="icon-btn" id="closeCart" aria-label="إغلاق السلة">✕</button></div><div class="cart-items" id="cartItems"></div><div class="cart-total"><span>الإجمالي التقريبي</span><span id="cartTotal">0 ر.س</span></div><button class="btn btn-gold" id="checkoutCart">إرسال الطلب عبر واتساب</button></aside>
