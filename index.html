@@ -383,10 +383,7 @@
           await supabase.auth.signOut();
           throw new Error("هذا الحساب غير مسجل كمالك للمتجر.");
         }
-        $("adminLoginForm").hidden=true;
-        $("adminWelcome").hidden=false;
-        await refreshAdminData();
-        $("adminStatus").textContent="تم تسجيل الدخول والتحقق من صلاحية المالك.";
+        window.location.href = "admin.html";
       }catch(error){
         $("adminStatus").textContent=error.message||"تعذر تسجيل الدخول.";
       }finally{button.disabled=false;}
