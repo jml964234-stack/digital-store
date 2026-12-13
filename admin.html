@@ -79,6 +79,13 @@ body{background:#080f1e}
 .image-preview{width:100%;height:150px;object-fit:contain;background:#15223a;border:1px dashed var(--line);border-radius:12px;padding:8px;visibility:hidden}
 .wide-preview{object-fit:cover}
 .image-setting button{width:100%}
+.image-dropzone{position:relative;display:grid;place-items:center;min-height:118px;padding:18px;text-align:center;border:2px dashed #52627d;border-radius:13px;background:#111e33;color:var(--text);cursor:pointer;transition:.2s}
+.image-dropzone:hover,.image-dropzone.drag-over{border-color:var(--gold);background:#182944}
+.image-dropzone .dropzone-copy{display:grid;gap:5px;pointer-events:none}
+.image-dropzone strong{font-size:28px;color:var(--gold);line-height:1}
+.image-dropzone small{color:var(--muted);font-size:11px}
+.image-file-input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
+
 #adminWelcome .admin-tabs button.active{background:linear-gradient(110deg,#ffe5a0,var(--gold));color:#172033}
 #adminWelcome .admin-section{grid-column:2;grid-row:2;background:#101a2d;border:1px solid var(--line);border-radius:18px;padding:22px;min-width:0}
 #adminWelcome .admin-section h3{margin-top:0;font-size:20px}
@@ -162,11 +169,11 @@ body{background:#080f1e}
           <section class="admin-section" id="admin-images">
             <div class="manage-head"><div><h3>صور الموقع والتطبيق</h3><p class="admin-note">ارفع صور الهوية البصرية. التغييرات تظهر لجميع الزوار بعد الحفظ.</p></div></div>
             <div class="admin-grid">
-              <div class="image-setting"><label for="siteLogoFile">شعار المتجر</label><input class="field" id="siteLogoFile" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"><img class="image-preview" id="siteLogoPreview" alt="معاينة الشعار"><button class="btn btn-gold" type="button" data-save-image="logo">حفظ الشعار</button></div>
-              <div class="image-setting"><label for="heroImageFile">صورة البنر الرئيسي</label><input class="field" id="heroImageFile" type="file" accept="image/png,image/jpeg,image/webp"><img class="image-preview wide-preview" id="heroImagePreview" alt="معاينة البنر"><button class="btn btn-gold" type="button" data-save-image="hero">حفظ صورة البنر</button></div>
-              <div class="image-setting"><label for="backgroundImageFile">خلفية الموقع</label><input class="field" id="backgroundImageFile" type="file" accept="image/png,image/jpeg,image/webp"><img class="image-preview wide-preview" id="backgroundImagePreview" alt="معاينة الخلفية"><button class="btn btn-gold" type="button" data-save-image="background">حفظ الخلفية</button></div>
-              <div class="image-setting"><label for="howImageFile">صورة كيف يعمل الطلب</label><input class="field" id="howImageFile" type="file" accept="image/png,image/jpeg,image/webp"><img class="image-preview wide-preview" id="howImagePreview" alt="معاينة خطوات الطلب"><button class="btn btn-gold" type="button" data-save-image="how">حفظ الصورة</button></div>
-              <div class="image-setting"><label for="appImageFile">صورة التطبيق (أيقونة/معاينة المشاركة)</label><input class="field" id="appImageFile" type="file" accept="image/png,image/jpeg,image/webp"><img class="image-preview" id="appImagePreview" alt="معاينة صورة التطبيق"><button class="btn btn-gold" type="button" data-save-image="app">حفظ صورة التطبيق</button></div>
+              <div class="image-setting"><label>شعار المتجر</label><label class="image-dropzone" data-dropzone="logo" for="siteLogoFile"><input class="image-file-input" id="siteLogoFile" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"><span class="dropzone-copy"><strong>＋</strong><span>اختر شعار المتجر أو أفلت الصورة هنا</span><small>اضغط للاختيار أو اسحب الملف وأفلته</small></span></label><img class="image-preview" id="siteLogoPreview" alt="معاينة الشعار"><button class="btn btn-gold" type="button" data-save-image="logo">حفظ الشعار</button></div>
+              <div class="image-setting"><label>صورة البنر الرئيسي</label><label class="image-dropzone" data-dropzone="hero" for="heroImageFile"><input class="image-file-input" id="heroImageFile" type="file" accept="image/png,image/jpeg,image/webp"><span class="dropzone-copy"><strong>＋</strong><span>اختر صورة البنر أو أفلتها هنا</span><small>اضغط للاختيار أو اسحب الملف وأفلته</small></span></label><img class="image-preview wide-preview" id="heroImagePreview" alt="معاينة البنر"><button class="btn btn-gold" type="button" data-save-image="hero">حفظ صورة البنر</button></div>
+              <div class="image-setting"><label>خلفية الموقع</label><label class="image-dropzone" data-dropzone="background" for="backgroundImageFile"><input class="image-file-input" id="backgroundImageFile" type="file" accept="image/png,image/jpeg,image/webp"><span class="dropzone-copy"><strong>＋</strong><span>اختر صورة الخلفية أو أفلتها هنا</span><small>اضغط للاختيار أو اسحب الملف وأفلته</small></span></label><img class="image-preview wide-preview" id="backgroundImagePreview" alt="معاينة الخلفية"><button class="btn btn-gold" type="button" data-save-image="background">حفظ الخلفية</button></div>
+              <div class="image-setting"><label>صورة كيف يعمل الطلب</label><label class="image-dropzone" data-dropzone="how" for="howImageFile"><input class="image-file-input" id="howImageFile" type="file" accept="image/png,image/jpeg,image/webp"><span class="dropzone-copy"><strong>＋</strong><span>اختر صورة القسم أو أفلتها هنا</span><small>اضغط للاختيار أو اسحب الملف وأفلته</small></span></label><img class="image-preview wide-preview" id="howImagePreview" alt="معاينة خطوات الطلب"><button class="btn btn-gold" type="button" data-save-image="how">حفظ الصورة</button></div>
+              <div class="image-setting"><label>صورة التطبيق (أيقونة/معاينة المشاركة)</label><label class="image-dropzone" data-dropzone="app" for="appImageFile"><input class="image-file-input" id="appImageFile" type="file" accept="image/png,image/jpeg,image/webp"><span class="dropzone-copy"><strong>＋</strong><span>اختر صورة التطبيق أو أفلتها هنا</span><small>اضغط للاختيار أو اسحب الملف وأفلته</small></span></label><img class="image-preview" id="appImagePreview" alt="معاينة صورة التطبيق"><button class="btn btn-gold" type="button" data-save-image="app">حفظ صورة التطبيق</button></div>
             </div>
             <p class="admin-note" style="margin-top:14px">الحد الأقصى 5 ميجابايت لكل صورة. يفضّل WebP أو PNG، وصورة التطبيق مربعة.</p>
           </section>
@@ -316,10 +323,25 @@ function escapeHtml(value){return String(value).replace(/[&<>"']/g,c=>({"&":"&am
       }catch(error){adminMessage("تعذر رفع الصورة أو حفظها: "+(error.message||error));}
       finally{button.disabled=false;}
     }));
-    Object.keys(IMAGE_INPUTS).forEach(key=>$(IMAGE_INPUTS[key]).addEventListener("change",e=>{
-      const file=e.target.files[0];if(!file)return;
-      const preview=$(IMAGE_PREVIEWS[key]);preview.src=URL.createObjectURL(file);preview.style.visibility="visible";
-    }));
+    function previewSelectedImage(key,file){
+      if(!file)return;
+      if(!/^image\/(png|jpeg|webp|svg\+xml)$/.test(file.type)||file.size>5*1024*1024){adminMessage("نوع الصورة غير مدعوم أو حجمها أكبر من 5 ميجابايت.");return;}
+      const preview=$(IMAGE_PREVIEWS[key]);
+      if(preview.dataset.objectUrl)URL.revokeObjectURL(preview.dataset.objectUrl);
+      const objectUrl=URL.createObjectURL(file);preview.dataset.objectUrl=objectUrl;preview.src=objectUrl;preview.style.visibility="visible";
+      adminMessage("تم اختيار الصورة. اضغط زر الحفظ لرفعها.");
+    }
+    Object.keys(IMAGE_INPUTS).forEach(key=>{
+      const input=$(IMAGE_INPUTS[key]),zone=document.querySelector('[data-dropzone="'+key+'"]');
+      input.addEventListener("change",e=>previewSelectedImage(key,e.target.files[0]));
+      ["dragenter","dragover"].forEach(eventName=>zone.addEventListener(eventName,e=>{e.preventDefault();e.stopPropagation();zone.classList.add("drag-over");}));
+      ["dragleave","dragend"].forEach(eventName=>zone.addEventListener(eventName,e=>{e.preventDefault();zone.classList.remove("drag-over");}));
+      zone.addEventListener("drop",e=>{
+        e.preventDefault();e.stopPropagation();zone.classList.remove("drag-over");
+        const file=e.dataTransfer.files&&e.dataTransfer.files[0];if(!file)return;
+        const transfer=new DataTransfer();transfer.items.add(file);input.files=transfer.files;previewSelectedImage(key,file);
+      });
+    });
     $("adminRefresh").addEventListener("click",refreshAdminData);
 
 
