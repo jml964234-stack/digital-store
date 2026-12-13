@@ -91,6 +91,13 @@ body{background:#080f1e}
  #adminWelcome .admin-section{padding:15px}
 }
 
+    [hidden]{display:none!important}
+    .manage-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+    .manage-head h3{margin:0!important}.manage-head .admin-note{margin:3px 0 0}
+    .add-small{padding:8px 13px;font-size:12px;white-space:nowrap}
+    .add-form{padding:16px;margin:12px 0 18px;border:1px solid #f0c86935;border-radius:15px;background:#142039}
+    .status-on{color:#54d6a0!important;border-color:#54d6a055!important}
+    .status-off{color:#ff9292!important;border-color:#ff929255!important}
 </style>
 </head>
 <body>
@@ -113,8 +120,8 @@ body{background:#080f1e}
             <button class="btn btn-ghost" data-admin-tab="faq" type="button">الأسئلة الشائعة</button>
           </div>
           <section class="admin-section active" id="admin-products">
-            <h3>إضافة / تعديل منتج</h3>
-            <form id="productForm" class="admin-grid">
+            <div class="manage-head"><div><h3>المنتجات</h3><p class="admin-note">جميع المنتجات المسجلة في متجرك.</p></div><button class="btn btn-gold add-small" id="showProductForm" type="button">+ إضافة منتج</button></div>
+            <form id="productForm" class="admin-grid add-form" hidden>
               <input type="hidden" id="editProductId">
               <input class="field" id="pName" placeholder="اسم المنتج" required>
               <select class="field" id="pCategory" required></select>
@@ -130,13 +137,13 @@ body{background:#080f1e}
             <div class="admin-list" id="adminProductList"></div>
           </section>
           <section class="admin-section" id="admin-categories">
-            <h3>إدارة التصنيفات</h3>
-            <form id="categoryForm" class="admin-grid"><input class="field" id="categoryName" placeholder="اسم التصنيف الجديد" required><button class="btn btn-gold" type="submit">إضافة تصنيف</button></form>
+            <div class="manage-head"><div><h3>التصنيفات</h3><p class="admin-note">إدارة جميع تصنيفات المتجر.</p></div><button class="btn btn-gold add-small" id="showCategoryForm" type="button">+ إضافة تصنيف</button></div>
+            <form id="categoryForm" class="admin-grid add-form" hidden><input type="hidden" id="editCategoryId"><input class="field" id="categoryName" placeholder="اسم التصنيف" required><div class="admin-actions"><button class="btn btn-gold" type="submit" id="categorySave">حفظ التصنيف</button><button class="btn btn-ghost" id="categoryCancel" type="button">إلغاء</button></div></form>
             <div class="admin-list" id="adminCategoryList"></div>
           </section>
           <section class="admin-section" id="admin-faq">
-            <h3>إدارة الأسئلة الشائعة</h3>
-            <form id="faqForm" class="admin-grid">
+            <div class="manage-head"><div><h3>الأسئلة الشائعة</h3><p class="admin-note">إدارة الأسئلة والإجابات الظاهرة للزوار.</p></div><button class="btn btn-gold add-small" id="showFaqForm" type="button">+ إضافة سؤال</button></div>
+            <form id="faqForm" class="admin-grid add-form" hidden>
               <input type="hidden" id="editFaqId">
               <input class="field wide" id="faqQuestion" placeholder="السؤال" required>
               <textarea class="field wide" id="faqAnswer" rows="3" placeholder="الإجابة" required></textarea>
@@ -193,16 +200,16 @@ function escapeHtml(value){return String(value).replace(/[&<>"']/g,c=>({"&":"&am
       if(selected)$("pCategory").value=String(selected);
     }
     function renderAdminLists(){
-      $("adminProductList").innerHTML=PRODUCTS.map(p=>'<div class="admin-row"><div><strong>'+escapeHtml(p.name)+'</strong><small>'+escapeHtml(p.category)+' · '+money(p.price)+' · '+(p.available?"متاح":"غير متاح")+'</small></div><div class="admin-row-actions"><button class="btn btn-ghost" data-edit-product="'+p.id+'">تعديل</button><button class="btn btn-ghost" data-delete-product="'+p.id+'">حذف</button></div></div>').join("")||'<p class="admin-note">لا توجد منتجات.</p>';
-      $("adminCategoryList").innerHTML=ADMIN_CATEGORIES.map(c=>'<div class="admin-row"><strong>'+escapeHtml(c.name)+'</strong><div class="admin-row-actions"><button class="btn btn-ghost" data-delete-category="'+c.id+'">حذف</button></div></div>').join("")||'<p class="admin-note">لا توجد تصنيفات.</p>';
+      $("adminProductList").innerHTML=PRODUCTS.map(p=>'<div class="admin-row"><div><strong>'+escapeHtml(p.name)+'</strong><small>'+escapeHtml(p.category)+' · '+money(p.price)+' · '+(p.available?"متاح":"غير متاح")+'</small></div><div class="admin-row-actions"><button class="btn btn-ghost" data-edit-product="'+p.id+'">تعديل</button><button class="btn btn-ghost '+(p.available?'status-on':'status-off')+'" data-toggle-product="'+p.id+'">'+(p.available?'إيقاف المنتج':'تفعيل المنتج')+'</button><button class="btn btn-ghost" data-delete-product="'+p.id+'">حذف</button></div></div>').join("")||'<p class="admin-note">لا توجد منتجات حالياً.</p>';
+      $("adminCategoryList").innerHTML=ADMIN_CATEGORIES.map(c=>'<div class="admin-row"><strong>'+escapeHtml(c.name)+'</strong><div class="admin-row-actions"><button class="btn btn-ghost" data-edit-category="'+c.id+'">تعديل</button><button class="btn btn-ghost" data-delete-category="'+c.id+'">حذف</button></div></div>').join("")||'<p class="admin-note">لا توجد تصنيفات حالياً.</p>';
       $("adminFaqList").innerHTML=FAQ.map(f=>'<div class="admin-row"><div><strong>'+escapeHtml(f.q)+'</strong><small>'+escapeHtml(f.a)+'</small></div><div class="admin-row-actions"><button class="btn btn-ghost" data-edit-faq="'+f.id+'">تعديل</button><button class="btn btn-ghost" data-delete-faq="'+f.id+'">حذف</button></div></div>').join("")||'<p class="admin-note">لا توجد أسئلة.</p>';
     }
     function clearProductForm(){
-      $("productForm").reset();$("editProductId").value="";$("pIcon").value="📦";$("pAvailable").checked=true;$("productSave").textContent="حفظ المنتج";fillProductCategories();
+      $("productForm").reset();$("editProductId").value="";$("pIcon").value="📦";$("pAvailable").checked=true;$("productSave").textContent="حفظ المنتج";$("productForm").hidden=true;fillProductCategories();
     }
     function editProduct(id){
       const p=PRODUCTS.find(x=>x.id===String(id));if(!p)return;
-      $("editProductId").value=p.id;$("pName").value=p.name;$("pPrice").value=p.price;$("pOldPrice").value=p.oldPrice||"";$("pIcon").value=p.icon;$("pImage").value=p.imageUrl;$("pDescription").value=p.description;$("pFeatures").value=p.features.join("\n");$("pAvailable").checked=p.available;fillProductCategories(p.categoryId);$("productSave").textContent="حفظ التعديلات";$("productForm").scrollIntoView({behavior:"smooth",block:"start"});
+      $("editProductId").value=p.id;$("pName").value=p.name;$("pPrice").value=p.price;$("pOldPrice").value=p.oldPrice||"";$("pIcon").value=p.icon;$("pImage").value=p.imageUrl;$("pDescription").value=p.description;$("pFeatures").value=p.features.join("\n");$("pAvailable").checked=p.available;fillProductCategories(p.categoryId);$("productSave").textContent="حفظ التعديلات";$("productForm").hidden=false;$("productForm").scrollIntoView({behavior:"smooth",block:"start"});
     }
     $("productForm").addEventListener("submit",async e=>{
       e.preventDefault();
@@ -215,9 +222,13 @@ function escapeHtml(value){return String(value).replace(/[&<>"']/g,c=>({"&":"&am
         clearProductForm();await refreshAdminData();adminMessage(id?"تم تعديل المنتج بنجاح.":"تمت إضافة المنتج بنجاح.");
       }catch(err){adminMessage("تعذر حفظ المنتج: "+(err.message||err));}
     });
+    $("showProductForm").addEventListener("click",()=>{clearProductForm();$("productForm").hidden=false;$("productForm").scrollIntoView({behavior:"smooth",block:"center"});});
+    $("showCategoryForm").addEventListener("click",()=>{clearCategoryForm();$("categoryForm").hidden=false;$("categoryForm").scrollIntoView({behavior:"smooth",block:"center"});});
+    $("showFaqForm").addEventListener("click",()=>{clearFaqForm();$("faqForm").hidden=false;$("faqForm").scrollIntoView({behavior:"smooth",block:"center"});});
     $("productCancel").addEventListener("click",clearProductForm);
     $("adminProductList").addEventListener("click",async e=>{
       const edit=e.target.closest("[data-edit-product]");if(edit){editProduct(edit.dataset.editProduct);return;}
+      const toggle=e.target.closest("[data-toggle-product]");if(toggle){const p=PRODUCTS.find(x=>x.id===toggle.dataset.toggleProduct);if(!p)return;const {error}=await supabase.from("products").update({available:!p.available}).eq("id",p.id);if(error)adminMessage("تعذر تغيير حالة المنتج: "+error.message);else{await refreshAdminData();adminMessage("تم تغيير حالة المنتج.");}return;}
       const del=e.target.closest("[data-delete-product]");if(del&&confirm("هل تريد حذف هذا المنتج نهائياً؟")){
         const {error}=await supabase.from("products").delete().eq("id",del.dataset.deleteProduct);
         if(error)adminMessage("تعذر حذف المنتج: "+error.message);else{await refreshAdminData();adminMessage("تم حذف المنتج.");}
@@ -225,17 +236,22 @@ function escapeHtml(value){return String(value).replace(/[&<>"']/g,c=>({"&":"&am
     });
     $("categoryForm").addEventListener("submit",async e=>{
       e.preventDefault();const name=$("categoryName").value.trim();if(!name)return;
-      const {error}=await supabase.from("categories").insert({name});
-      if(error)adminMessage("تعذر إضافة التصنيف: "+error.message);else{$("categoryForm").reset();await refreshAdminData();adminMessage("تمت إضافة التصنيف.");}
+      const id=$("editCategoryId").value;
+      const result=id?await supabase.from("categories").update({name}).eq("id",id):await supabase.from("categories").insert({name});
+      if(result.error)adminMessage("تعذر حفظ التصنيف: "+result.error.message);else{clearCategoryForm();await refreshAdminData();adminMessage(id?"تم تعديل التصنيف.":"تمت إضافة التصنيف.");}
     });
+    function clearCategoryForm(){$("categoryForm").reset();$("editCategoryId").value="";$("categorySave").textContent="حفظ التصنيف";$("categoryForm").hidden=true;}
+    $("categoryCancel").addEventListener("click",clearCategoryForm);
     $("adminCategoryList").addEventListener("click",async e=>{
+      const edit=e.target.closest("[data-edit-category]");
+      if(edit){const item=ADMIN_CATEGORIES.find(x=>String(x.id)===edit.dataset.editCategory);if(!item)return;$("editCategoryId").value=item.id;$("categoryName").value=item.name;$("categorySave").textContent="حفظ التعديلات";$("categoryForm").hidden=false;$("categoryForm").scrollIntoView({behavior:"smooth",block:"center"});return;}
       const b=e.target.closest("[data-delete-category]");if(!b)return;
       if(!confirm("حذف التصنيف؟ يجب نقل منتجاته أو حذفها أولاً."))return;
       const {error}=await supabase.from("categories").delete().eq("id",b.dataset.deleteCategory);
       if(error)adminMessage("تعذر حذف التصنيف. قد تكون هناك منتجات مرتبطة به: "+error.message);else{await refreshAdminData();adminMessage("تم حذف التصنيف.");}
     });
-    function clearFaqForm(){$("faqForm").reset();$("editFaqId").value="";$("faqOrder").value="0";$("faqSave").textContent="حفظ السؤال";}
-    function editFaq(id){const f=FAQ.find(x=>String(x.id)===String(id));if(!f)return;$("editFaqId").value=f.id;$("faqQuestion").value=f.q;$("faqAnswer").value=f.a;$("faqOrder").value=f.sortOrder;$("faqSave").textContent="حفظ التعديلات";$("faqForm").scrollIntoView({behavior:"smooth",block:"start"});}
+    function clearFaqForm(){$("faqForm").reset();$("editFaqId").value="";$("faqOrder").value="0";$("faqSave").textContent="حفظ السؤال";$("faqForm").hidden=true;}
+    function editFaq(id){const f=FAQ.find(x=>String(x.id)===String(id));if(!f)return;$("editFaqId").value=f.id;$("faqQuestion").value=f.q;$("faqAnswer").value=f.a;$("faqOrder").value=f.sortOrder;$("faqSave").textContent="حفظ التعديلات";$("faqForm").hidden=false;$("faqForm").scrollIntoView({behavior:"smooth",block:"start"});}
     $("faqForm").addEventListener("submit",async e=>{
       e.preventDefault();const id=$("editFaqId").value;const payload={question:$("faqQuestion").value.trim(),answer:$("faqAnswer").value.trim(),sort_order:Number($("faqOrder").value||0)};
       const result=id?await supabase.from("faq").update(payload).eq("id",id):await supabase.from("faq").insert(payload);
