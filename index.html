@@ -65,8 +65,15 @@
   <div class="drawer-backdrop" id="drawerBackdrop"></div>
   <aside class="cart-drawer" id="cartDrawer" aria-label="سلة التسوق" aria-hidden="true"><div class="drawer-head"><h2>سلة التسوق</h2><button class="icon-btn" id="closeCart" aria-label="إغلاق السلة">✕</button></div><div class="cart-items" id="cartItems"></div><div class="cart-total"><span>الإجمالي التقريبي</span><span id="cartTotal">0 ر.س</span></div><button class="btn btn-gold" id="checkoutCart">إرسال الطلب عبر واتساب</button></aside>
   <div class="notice" id="notice" role="status" aria-live="polite"></div>
-  <script>
-    // بيانات تجريبية للواجهة. سنربطها لاحقاً بواجهة الخادم الآمنة.
+  <script type="module">
+    import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+    // المفتاح publishable مخصص للواجهة العامة، ولا يوضع أي secret key هنا.
+    const SUPABASE_URL = "https://mxwsmdoibuavnobujhmx.supabase.co";
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_aHGIqtPxvSSmD8NtlNxXmg_F0DL4zeF";
+    const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+    // بيانات المتجر الافتراضية، وتُستبدل بإعدادات قاعدة البيانات عند نجاح الاتصال.
     const STORE = {
       name: "متجر رقمي",
       description: "اكتشف قوالب وأدوات وخدمات رقمية جاهزة تساعدك تبدأ أسرع وتنجز بشكل أفضل.",
@@ -76,20 +83,9 @@
       tiktok: "",
       snapchat: ""
     };
-    const PRODUCTS = [
-      {id:"101",name:"قالب هوية بصرية",category:"تصاميم وقوالب",price:79,oldPrice:119,icon:"🎨",description:"قالب أنيق يساعدك على تقديم علامتك التجارية بصورة احترافية.",features:["ملفات قابلة للتعديل","ألوان وخطوط متناسقة","دليل استخدام مختصر"],available:true},
-      {id:"102",name:"قالب متجر إلكتروني",category:"تصاميم وقوالب",price:149,oldPrice:0,icon:"🛍️",description:"تصميم واجهة متجر عصرية قابلة للتخصيص لمشروعك.",features:["تصميم متجاوب","صفحات أساسية جاهزة","تنظيم واضح للمنتجات"],available:true},
-      {id:"103",name:"باقة تصاميم سوشيال ميديا",category:"خدمات رقمية",price:59,oldPrice:89,icon:"📱",description:"مجموعة تصاميم تساعدك على الحفاظ على حضور بصري متناسق.",features:["قوالب متعددة","مقاسات شائعة","سهلة التعديل"],available:true},
-      {id:"104",name:"ملف تنظيم المشاريع",category:"أدوات وملفات",price:35,oldPrice:0,icon:"📊",description:"نظّم مهامك ومواعيدك ومتابعة تقدم العمل في ملف واحد.",features:["متابعة المهام","تنظيم الأولويات","ملخص للتقدم"],available:true},
-      {id:"105",name:"خدمة إعداد صفحة هبوط",category:"خدمات رقمية",price:299,oldPrice:399,icon:"🚀",description:"صفحة تعريفية واضحة تساعدك على عرض خدمتك واستقبال العملاء.",features:["تصميم مخصص","متوافق مع الجوال","أزرار تواصل مباشرة"],available:true},
-      {id:"106",name:"حزمة أيقونات رقمية",category:"أدوات وملفات",price:25,oldPrice:0,icon:"✨",description:"أيقونات بسيطة للاستخدام في المشاريع والعروض الرقمية.",features:["أنماط متناسقة","صيغ متعددة","استخدامات متنوعة"],available:false}
-    ];
-    const FAQ = [
-      {q:"كيف أطلب منتجاً؟",a:"اختر المنتج واضغط على شراء الآن، أو أضف عدة منتجات إلى السلة ثم أرسل الطلب عبر واتساب."},
-      {q:"هل يوجد دفع إلكتروني داخل الموقع؟",a:"لا، الموقع حالياً لا يستقبل المدفوعات. يتم تنسيق الطلب والتفاصيل مع المتجر عبر واتساب."},
-      {q:"متى أستلم المنتج؟",a:"يتم توضيح طريقة ووقت التسليم بعد التواصل وتأكيد تفاصيل الطلب."}
-    ];
-    const REVIEWS = [];
+    let PRODUCTS = [];
+    let FAQ = [];
+    let REVIEWS = [];
     const cart = [];
     const money = n => new Intl.NumberFormat("ar-SA").format(n) + " ر.س";
     const $ = id => document.getElementById(id);
@@ -109,8 +105,82 @@
     function checkoutCart(){if(!cart.length){notify("أضف منتجاً إلى السلة أولاً");return}const lines=cart.map(x=>{const p=PRODUCTS.find(y=>y.id===x.id);return "• "+p.name+" × "+x.qty+" — "+money(p.price*x.qty)+"\n"+productUrl(p)});const total=cart.reduce((n,x)=>n+PRODUCTS.find(p=>p.id===x.id).price*x.qty,0);const msg="السلام عليكم، أرغب بطلب المنتجات التالية:\n\n"+lines.join("\n\n")+"\n\nالإجمالي التقريبي: "+money(total);const url=whatsappUrl(msg);if(url)window.open(url,"_blank","noopener,noreferrer")}
     function renderFAQ(){$("faqList").innerHTML=FAQ.map((x,i)=>'<div class="faq-item"><button class="faq-q" aria-expanded="false" onclick="this.parentElement.classList.toggle(\'open\');this.setAttribute(\'aria-expanded\',this.parentElement.classList.contains(\'open\'))">'+escapeHtml(x.q)+'<span>＋</span></button><div class="faq-a">'+escapeHtml(x.a)+'</div></div>').join("")}
     function renderReviews(){if(!REVIEWS.length)return;$("reviewsSection").style.display="block";$("reviewsGrid").style.display="grid";$("reviewsGrid").innerHTML=REVIEWS.map(x=>'<article class="review"><p>“'+escapeHtml(x.text)+'”</p><strong>'+escapeHtml(x.name)+'</strong></article>').join("")}
-    function init(){document.title=STORE.name+" | منتجات وخدمات رقمية";$("storeName").textContent=STORE.name;$("footerName").textContent=STORE.name;$("storeDescription").textContent=STORE.description;$("year").textContent=new Date().getFullYear();$("emailLink").href=STORE.email?"mailto:"+STORE.email:"#";[["instagramLink",STORE.instagram],["tiktokLink",STORE.tiktok],["snapLink",STORE.snapchat]].forEach(([id,url])=>{if(url){$(id).href=safeExternal(url)}else{$(id).style.display="none"}});$("floatingWhatsApp").addEventListener("click",e=>{e.preventDefault();const url=whatsappUrl("السلام عليكم، أرغب بالتواصل معكم.");if(url)window.open(url,"_blank","noopener,noreferrer")});renderCategories();renderProducts();renderFAQ();renderReviews();renderCart()}
-    $("searchInput").addEventListener("input",renderProducts);$("categoryFilter").addEventListener("change",renderProducts);$("sortSelect").addEventListener("change",renderProducts);$("openCart").addEventListener("click",()=>toggleCart(true));$("closeCart").addEventListener("click",()=>toggleCart(false));$("drawerBackdrop").addEventListener("click",()=>toggleCart(false));$("checkoutCart").addEventListener("click",checkoutCart);window.addEventListener("hashchange",highlightHash);init();
+    async function loadStoreData(){
+      const [settingsRes, categoriesRes, productsRes, faqRes, reviewsRes] = await Promise.all([
+        supabase.from("store_settings").select("*").eq("id", 1).maybeSingle(),
+        supabase.from("categories").select("id,name").order("name"),
+        supabase.from("products").select("*, categories(name)").order("created_at", {ascending:false}),
+        supabase.from("faq").select("id,question,answer,sort_order").order("sort_order", {ascending:true}),
+        supabase.from("reviews").select("id,customer_name,review_text,is_visible").eq("is_visible", true).order("created_at", {ascending:false})
+      ]);
+
+      for (const [label, result] of [
+        ["إعدادات المتجر", settingsRes],
+        ["التصنيفات", categoriesRes],
+        ["المنتجات", productsRes],
+        ["الأسئلة الشائعة", faqRes],
+        ["الآراء", reviewsRes]
+      ]) {
+        if (result.error) throw new Error(label + ": " + result.error.message);
+      }
+
+      if (settingsRes.data) {
+        Object.assign(STORE, {
+          name: settingsRes.data.name || STORE.name,
+          description: settingsRes.data.description || STORE.description,
+          whatsapp: settingsRes.data.whatsapp || "",
+          email: settingsRes.data.email || "",
+          instagram: settingsRes.data.instagram || "",
+          tiktok: settingsRes.data.tiktok || "",
+          snapchat: settingsRes.data.snapchat || ""
+        });
+      }
+
+      const categoryNames = new Map((categoriesRes.data || []).map(c => [String(c.id), c.name]));
+      PRODUCTS = (productsRes.data || []).map(p => ({
+        id: String(p.id),
+        name: p.name || "",
+        category: p.categories?.name || categoryNames.get(String(p.category_id)) || "عام",
+        price: Number(p.price || 0),
+        oldPrice: Number(p.old_price || 0),
+        icon: p.icon || "📦",
+        imageUrl: p.image_url || "",
+        description: p.description || "",
+        features: Array.isArray(p.features) ? p.features : [],
+        available: Boolean(p.available)
+      }));
+      FAQ = (faqRes.data || []).map(x => ({q:x.question || "", a:x.answer || ""}));
+      REVIEWS = (reviewsRes.data || []).map(x => ({name:x.customer_name || "عميل", text:x.review_text || ""}));
+    }
+
+    async function init(){
+      document.title=STORE.name+" | منتجات وخدمات رقمية";
+      $("storeName").textContent=STORE.name;
+      $("footerName").textContent=STORE.name;
+      $("storeDescription").textContent=STORE.description;
+      $("year").textContent=new Date().getFullYear();
+      $("emailLink").href=STORE.email?"mailto:"+STORE.email:"#";
+      [["instagramLink",STORE.instagram],["tiktokLink",STORE.tiktok],["snapLink",STORE.snapchat]].forEach(([id,url])=>{if(url){$(id).href=safeExternal(url)}else{$(id).style.display="none"}});
+      $("floatingWhatsApp").addEventListener("click",e=>{e.preventDefault();const url=whatsappUrl("السلام عليكم، أرغب بالتواصل معكم.");if(url)window.open(url,"_blank","noopener,noreferrer")});
+      renderCategories();
+      renderProducts();
+      renderFAQ();
+      renderReviews();
+      renderCart();
+      await loadStoreData();
+      document.title=STORE.name+" | منتجات وخدمات رقمية";
+      $("storeName").textContent=STORE.name;
+      $("footerName").textContent=STORE.name;
+      $("storeDescription").textContent=STORE.description;
+      $("emailLink").href=STORE.email?"mailto:"+STORE.email:"#";
+      [["instagramLink",STORE.instagram],["tiktokLink",STORE.tiktok],["snapLink",STORE.snapchat]].forEach(([id,url])=>{if(url){$(id).href=safeExternal(url);$(id).style.display=""}else{$(id).style.display="none"}});
+      renderCategories();
+      renderProducts();
+      renderFAQ();
+      renderReviews();
+      renderCart();
+    }
+    $("searchInput").addEventListener("input",renderProducts);$("categoryFilter").addEventListener("change",renderProducts);$("sortSelect").addEventListener("change",renderProducts);$("openCart").addEventListener("click",()=>toggleCart(true));$("closeCart").addEventListener("click",()=>toggleCart(false));$("drawerBackdrop").addEventListener("click",()=>toggleCart(false));$("checkoutCart").addEventListener("click",checkoutCart);window.addEventListener("hashchange",highlightHash);init().catch(error=>{console.error("Supabase connection error:",error);notify("تعذر تحميل بيانات المتجر. تحقق من اتصال Supabase وسياسات القراءة.");});
   </script>
 </body>
 </html>
