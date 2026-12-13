@@ -166,6 +166,8 @@ function escapeHtml(value){return String(value).replace(/[&<>"']/g,c=>({"&":"&am
 
 
     let ADMIN_CATEGORIES = [];
+    let PRODUCTS = [];
+    let FAQ = [];
     function adminMessage(message){$("adminStatus").textContent=message;}
     function switchAdminTab(name){
       document.querySelectorAll("[data-admin-tab]").forEach(b=>b.classList.toggle("active",b.dataset.adminTab===name));
