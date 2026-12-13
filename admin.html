@@ -54,6 +54,43 @@ body{min-height:100vh}
 .admin-tabs button{min-width:120px}
 .admin-row{transition:.2s}.admin-row:hover{border-color:#f0c86955}
 @media(max-width:650px){#adminPanel{padding:12px}.admin-wrap{margin:8px auto;padding:18px}}
+
+/* لوحة تحكم احترافية */
+body{background:#080f1e}
+#adminPanel{padding:22px;max-width:1600px;margin:auto}
+#adminPanel>.admin-wrap{width:100%;max-width:1500px;margin:0 auto;background:transparent;border:0;box-shadow:none;padding:0}
+#adminPanel>.admin-wrap>.admin-top{padding:16px 22px;background:linear-gradient(120deg,#14233d,#101a2d);border:1px solid var(--line);border-radius:20px;margin-bottom:18px}
+#adminPanel>.admin-wrap>.admin-top h2{font-size:22px;margin:0;display:flex;align-items:center;gap:12px}
+#adminPanel>.admin-wrap>.admin-top h2:before{content:"✦";display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:var(--gold);color:#172033}
+#adminPanel>.admin-wrap>.admin-top a{padding:10px 14px}
+#adminWelcome{display:block}
+#adminWelcome[hidden]{display:none}
+#adminWelcome>.admin-wrap.manage{display:grid;grid-template-columns:235px minmax(0,1fr);grid-template-rows:auto 1fr auto;gap:16px;align-items:start}
+#adminWelcome>.admin-wrap.manage>.admin-note{grid-column:1/-1;margin:0;padding:15px 20px;border:1px solid #6db3ff30;background:#14233b;border-radius:15px}
+#adminWelcome .admin-tabs{grid-column:1;grid-row:2/4;display:flex;flex-direction:column;gap:8px;margin:0;padding:14px;background:#101a2d;border:1px solid var(--line);border-radius:18px;position:sticky;top:18px}
+#adminWelcome .admin-tabs button{text-align:right;min-width:0;width:100%;padding:13px 15px;border-radius:12px}
+#adminWelcome .admin-tabs button:before{display:inline-block;width:27px;color:var(--gold)}
+#adminWelcome .admin-tabs button[data-admin-tab="products"]:before{content:"▦"}
+#adminWelcome .admin-tabs button[data-admin-tab="categories"]:before{content:"◈"}
+#adminWelcome .admin-tabs button[data-admin-tab="faq"]:before{content:"?"}
+#adminWelcome .admin-tabs button.active{background:linear-gradient(110deg,#ffe5a0,var(--gold));color:#172033}
+#adminWelcome .admin-section{grid-column:2;grid-row:2;background:#101a2d;border:1px solid var(--line);border-radius:18px;padding:22px;min-width:0}
+#adminWelcome .admin-section h3{margin-top:0;font-size:20px}
+#adminWelcome .admin-actions{grid-column:2;grid-row:3;margin:0}
+#adminWelcome .admin-row{background:#0b1425}
+#adminWelcome .admin-grid{gap:14px}
+#adminWelcome .field{background:#0b1425}
+#adminStatus{padding:8px 4px}
+@media(max-width:760px){
+ #adminPanel{padding:12px}
+ #adminWelcome>.admin-wrap.manage{grid-template-columns:1fr;grid-template-rows:auto}
+ #adminWelcome>.admin-wrap.manage>.admin-note,#adminWelcome .admin-tabs,#adminWelcome .admin-section,#adminWelcome .admin-actions{grid-column:1;grid-row:auto}
+ #adminWelcome .admin-tabs{position:static;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:8px}
+ #adminWelcome .admin-tabs button{font-size:12px;padding:10px 5px;text-align:center}
+ #adminWelcome .admin-tabs button:before{display:none}
+ #adminWelcome .admin-section{padding:15px}
+}
+
 </style>
 </head>
 <body>
