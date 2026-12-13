@@ -73,6 +73,12 @@ body{background:#080f1e}
 #adminWelcome .admin-tabs button[data-admin-tab="products"]:before{content:"▦"}
 #adminWelcome .admin-tabs button[data-admin-tab="categories"]:before{content:"◈"}
 #adminWelcome .admin-tabs button[data-admin-tab="faq"]:before{content:"?"}
+#adminWelcome .admin-tabs button[data-admin-tab="images"]:before{content:"▧"}
+.image-setting{display:grid;gap:10px;padding:15px;background:#0b1425;border:1px solid var(--line);border-radius:15px;min-width:0}
+.image-setting label{font-weight:800;color:var(--gold)}
+.image-preview{width:100%;height:150px;object-fit:contain;background:#15223a;border:1px dashed var(--line);border-radius:12px;padding:8px;visibility:hidden}
+.wide-preview{object-fit:cover}
+.image-setting button{width:100%}
 #adminWelcome .admin-tabs button.active{background:linear-gradient(110deg,#ffe5a0,var(--gold));color:#172033}
 #adminWelcome .admin-section{grid-column:2;grid-row:2;background:#101a2d;border:1px solid var(--line);border-radius:18px;padding:22px;min-width:0}
 #adminWelcome .admin-section h3{margin-top:0;font-size:20px}
@@ -85,7 +91,7 @@ body{background:#080f1e}
  #adminPanel{padding:12px}
  #adminWelcome>.admin-wrap.manage{grid-template-columns:1fr;grid-template-rows:auto}
  #adminWelcome>.admin-wrap.manage>.admin-note,#adminWelcome .admin-tabs,#adminWelcome .admin-section,#adminWelcome .admin-actions{grid-column:1;grid-row:auto}
- #adminWelcome .admin-tabs{position:static;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:8px}
+ #adminWelcome .admin-tabs{position:static;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:8px}
  #adminWelcome .admin-tabs button{font-size:12px;padding:10px 5px;text-align:center}
  #adminWelcome .admin-tabs button:before{display:none}
  #adminWelcome .admin-section{padding:15px}
@@ -118,6 +124,7 @@ body{background:#080f1e}
             <button class="btn btn-ghost active" data-admin-tab="products" type="button">المنتجات</button>
             <button class="btn btn-ghost" data-admin-tab="categories" type="button">التصنيفات</button>
             <button class="btn btn-ghost" data-admin-tab="faq" type="button">الأسئلة الشائعة</button>
+            <button class="btn btn-ghost" data-admin-tab="images" type="button">صور الموقع</button>
           </div>
           <section class="admin-section active" id="admin-products">
             <div class="manage-head"><div><h3>المنتجات</h3><p class="admin-note">جميع المنتجات المسجلة في متجرك.</p></div><button class="btn btn-gold add-small" id="showProductForm" type="button">+ إضافة منتج</button></div>
@@ -152,6 +159,17 @@ body{background:#080f1e}
             </form>
             <div class="admin-list" id="adminFaqList"></div>
           </section>
+          <section class="admin-section" id="admin-images">
+            <div class="manage-head"><div><h3>صور الموقع والتطبيق</h3><p class="admin-note">ارفع صور الهوية البصرية. التغييرات تظهر لجميع الزوار بعد الحفظ.</p></div></div>
+            <div class="admin-grid">
+              <div class="image-setting"><label for="siteLogoFile">شعار المتجر</label><input class="field" id="siteLogoFile" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"><img class="image-preview" id="siteLogoPreview" alt="معاينة الشعار"><button class="btn btn-gold" type="button" data-save-image="logo">حفظ الشعار</button></div>
+              <div class="image-setting"><label for="heroImageFile">صورة البنر الرئيسي</label><input class="field" id="heroImageFile" type="file" accept="image/png,image/jpeg,image/webp"><img class="image-preview wide-preview" id="heroImagePreview" alt="معاينة البنر"><button class="btn btn-gold" type="button" data-save-image="hero">حفظ صورة البنر</button></div>
+              <div class="image-setting"><label for="backgroundImageFile">خلفية الموقع</label><input class="field" id="backgroundImageFile" type="file" accept="image/png,image/jpeg,image/webp"><img class="image-preview wide-preview" id="backgroundImagePreview" alt="معاينة الخلفية"><button class="btn btn-gold" type="button" data-save-image="background">حفظ الخلفية</button></div>
+              <div class="image-setting"><label for="howImageFile">صورة كيف يعمل الطلب</label><input class="field" id="howImageFile" type="file" accept="image/png,image/jpeg,image/webp"><img class="image-preview wide-preview" id="howImagePreview" alt="معاينة خطوات الطلب"><button class="btn btn-gold" type="button" data-save-image="how">حفظ الصورة</button></div>
+              <div class="image-setting"><label for="appImageFile">صورة التطبيق (أيقونة/معاينة المشاركة)</label><input class="field" id="appImageFile" type="file" accept="image/png,image/jpeg,image/webp"><img class="image-preview" id="appImagePreview" alt="معاينة صورة التطبيق"><button class="btn btn-gold" type="button" data-save-image="app">حفظ صورة التطبيق</button></div>
+            </div>
+            <p class="admin-note" style="margin-top:14px">الحد الأقصى 5 ميجابايت لكل صورة. يفضّل WebP أو PNG، وصورة التطبيق مربعة.</p>
+          </section>
           <div class="admin-actions"><button class="btn btn-ghost" id="adminRefresh" type="button">تحديث البيانات</button><button class="btn btn-ghost" id="adminLogout" type="button">تسجيل الخروج</button></div>
         </div>
       </div>
@@ -176,6 +194,10 @@ function escapeHtml(value){return String(value).replace(/[&<>"']/g,c=>({"&":"&am
     let PRODUCTS = [];
     let FAQ = [];
     function adminMessage(message){$("adminStatus").textContent=message;}
+    const IMAGE_FIELDS={logo:"logo_image_url",hero:"hero_image_url",background:"background_image_url",how:"how_image_url",app:"app_image_url"};
+    const IMAGE_INPUTS={logo:"siteLogoFile",hero:"heroImageFile",background:"backgroundImageFile",how:"howImageFile",app:"appImageFile"};
+    const IMAGE_PREVIEWS={logo:"siteLogoPreview",hero:"heroImagePreview",background:"backgroundImagePreview",how:"howImagePreview",app:"appImagePreview"};
+    let currentSiteImages={};
     function switchAdminTab(name){
       document.querySelectorAll("[data-admin-tab]").forEach(b=>b.classList.toggle("active",b.dataset.adminTab===name));
       document.querySelectorAll(".admin-section").forEach(s=>s.classList.toggle("active",s.id==="admin-"+name));
@@ -192,6 +214,7 @@ function escapeHtml(value){return String(value).replace(/[&<>"']/g,c=>({"&":"&am
         PRODUCTS=(p.data||[]).map(x=>({id:String(x.id),name:x.name||"",category:x.categories?.name||"عام",categoryId:x.category_id,price:Number(x.price||0),oldPrice:Number(x.old_price||0),icon:x.icon||"📦",imageUrl:x.image_url||"",description:x.description||"",features:Array.isArray(x.features)?x.features:[],available:!!x.available}));
         FAQ=(f.data||[]).map(x=>({id:x.id,q:x.question||"",a:x.answer||"",sortOrder:x.sort_order||0}));
         renderAdminLists();fillProductCategories();
+        await loadSiteImages();
         adminMessage("تم تحديث بيانات الإدارة.");
       }catch(e){adminMessage("تعذر تحديث البيانات: "+(e.message||e));}
     }
@@ -266,6 +289,37 @@ function escapeHtml(value){return String(value).replace(/[&<>"']/g,c=>({"&":"&am
       }
     });
     document.querySelectorAll("[data-admin-tab]").forEach(b=>b.addEventListener("click",()=>switchAdminTab(b.dataset.adminTab)));
+    async function loadSiteImages(){
+      const {data,error}=await supabase.from("store_settings").select("logo_image_url,hero_image_url,background_image_url,how_image_url,app_image_url").eq("id",1).maybeSingle();
+      if(error)throw error;
+      currentSiteImages=data||{};
+      for(const key of Object.keys(IMAGE_FIELDS)){
+        const preview=$(IMAGE_PREVIEWS[key]),url=currentSiteImages[IMAGE_FIELDS[key]]||"";
+        preview.src=url;preview.style.visibility=url?"visible":"hidden";
+      }
+    }
+    document.querySelectorAll("[data-save-image]").forEach(button=>button.addEventListener("click",async()=>{
+      const key=button.dataset.saveImage,file=$(IMAGE_INPUTS[key]).files[0];
+      if(!file){adminMessage("اختر صورة أولاً.");return;}
+      if(!/^image\/(png|jpeg|webp|svg\+xml)$/.test(file.type)||file.size>5*1024*1024){adminMessage("نوع الصورة غير مدعوم أو حجمها أكبر من 5 ميجابايت.");return;}
+      button.disabled=true;adminMessage("جارٍ رفع الصورة...");
+      try{
+        const ext={"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/svg+xml":"svg"}[file.type];
+        const path="site/"+key+"-"+Date.now()+"."+ext;
+        const {error:uploadError}=await supabase.storage.from("store-images").upload(path,file,{contentType:file.type,upsert:false,cacheControl:"31536000"});
+        if(uploadError)throw uploadError;
+        const {data}=supabase.storage.from("store-images").getPublicUrl(path),url=data.publicUrl;
+        const {error:updateError}=await supabase.from("store_settings").update({[IMAGE_FIELDS[key]]:url}).eq("id",1);
+        if(updateError)throw updateError;
+        currentSiteImages[IMAGE_FIELDS[key]]=url;$(IMAGE_PREVIEWS[key]).src=url;$(IMAGE_PREVIEWS[key]).style.visibility="visible";
+        adminMessage("تم رفع الصورة وحفظها. ستظهر للزوار بعد تحديث المتجر.");
+      }catch(error){adminMessage("تعذر رفع الصورة أو حفظها: "+(error.message||error));}
+      finally{button.disabled=false;}
+    }));
+    Object.keys(IMAGE_INPUTS).forEach(key=>$(IMAGE_INPUTS[key]).addEventListener("change",e=>{
+      const file=e.target.files[0];if(!file)return;
+      const preview=$(IMAGE_PREVIEWS[key]);preview.src=URL.createObjectURL(file);preview.style.visibility="visible";
+    }));
     $("adminRefresh").addEventListener("click",refreshAdminData);
 
 
