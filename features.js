@@ -43,11 +43,12 @@ function ensureDetailsModal(){
   const m=document.createElement("div");m.id="featureDetailsModal";m.className="feature-modal";
   m.innerHTML='<div class="feature-modal-card"><div class="feature-modal-head"><strong>تفاصيل المنتج</strong><button type="button" id="featureCloseDetails" class="icon-btn">✕</button></div><div id="featureDetailBody"></div></div>';
   document.body.appendChild(m);
-  $("featureCloseDetails").addEventListener("click",()=>m.classList.remove("show"));
-  m.addEventListener("click",e=>{if(e.target===m)m.classList.remove("show");});
+  $("featureCloseDetails").addEventListener("click",()=>{m.classList.remove("show");history.replaceState(null,"",location.pathname+location.search+"#products");});
+  m.addEventListener("click",e=>{if(e.target===m){m.classList.remove("show");history.replaceState(null,"",location.pathname+location.search+"#products");}});
 }
 async function openDetails(id){
   detailProduct=products.find(x=>String(x.id)===String(id));if(!detailProduct)return;
+  history.replaceState(null,"",location.pathname+location.search+"#product-"+encodeURIComponent(id));
   ensureDetailsModal();const p=detailProduct;
   $("featureDetailBody").innerHTML='<div class="feature-art">'+(safeUrl(p.image_url)?'<img src="'+esc(safeUrl(p.image_url))+'" alt="'+esc(p.name)+'">':'<span>'+esc(p.icon||"📦")+'</span>')+'</div><small>'+esc(p.category||"")+'</small><h2>'+esc(p.name)+'</h2><p>'+esc(p.description||"")+'</p><ul>'+((Array.isArray(p.features)?p.features:[]).map(x=>'<li>'+esc(x)+'</li>').join(""))+'</ul><div class="feature-price">'+money(p.price)+'</div><button type="button" class="btn btn-gold" id="featureBuy">شراء الآن عبر واتساب</button><h3>تقييمات العملاء</h3><div id="featureReviews">جارٍ تحميل التقييمات...</div><form id="featureReviewForm" class="feature-form"><strong>أضف تقييمك</strong><input class="field" name="customer_name" maxlength="80" placeholder="اسمك" required><select class="field" name="rating"><option value="5">★★★★★ ممتاز</option><option value="4">★★★★ جيد جداً</option><option value="3">★★★ جيد</option><option value="2">★★ مقبول</option><option value="1">★ ضعيف</option></select><textarea class="field" name="review_text" maxlength="1000" rows="3" placeholder="اكتب رأيك" required></textarea><button class="btn btn-gold" type="submit">إرسال التقييم</button><small>سيظهر التقييم بعد مراجعته من إدارة المتجر.</small></form>';
   $("featureBuy").addEventListener("click",()=>{const w=window.open("https://wa.me/"+whatsappNumber+"?text="+encodeURIComponent("السلام عليكم، أرغب بطلب "+p.name+" بسعر "+p.price+" ر.س"),"_blank","noopener,noreferrer");});
@@ -123,6 +124,7 @@ async function init(){
   if(!productRes.error)products=productRes.data.map(p=>({...p,category:p.categories?.name||""}));
   if(settingsRes.data?.whatsapp)whatsappNumber=String(settingsRes.data.whatsapp).replace(/\D/g,"");
   addFavoritesControl();addCartExtras();addTrackingSection();
+  if(location.hash.startsWith("#product-"))openDetails(decodeURIComponent(location.hash.slice(9)));
   const grid=$("productsGrid");if(grid){new MutationObserver(decorateCards).observe(grid,{childList:true,subtree:true});decorateCards();}
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
