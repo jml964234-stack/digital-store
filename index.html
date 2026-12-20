@@ -69,6 +69,22 @@
 #featureFavoritesToggle{white-space:nowrap}#featureTracking{scroll-margin-top:90px}
 @media(max-width:580px){.feature-modal-card{padding:15px}.feature-art{height:170px}.feature-coupon{flex-direction:column}}
 
+
+/* Remaining store features */
+.store-announcement{display:flex;align-items:center;justify-content:center;gap:18px;padding:8px 14px;background:linear-gradient(90deg,#263d60,#172943);color:#f7d98e;text-align:center;font-size:13px;font-weight:700}
+.store-announcement button{border:0;background:transparent;color:inherit;font-size:22px;line-height:1}
+.feature-compare{font-size:11px!important}.feature-compare-bar{display:none;position:fixed;bottom:18px;right:50%;transform:translateX(50%);z-index:80;align-items:center;gap:10px;padding:10px 14px;background:#111b30;border:1px solid #f0c86970;border-radius:15px;box-shadow:0 10px 35px #0007;color:var(--text)}
+.compare-table-wrap{overflow:auto}.compare-table{width:100%;border-collapse:collapse;min-width:460px}.compare-table th,.compare-table td{padding:12px;border:1px solid var(--line);text-align:right;vertical-align:top;font-size:13px}.compare-table th{color:var(--gold);background:#0d1729}.compare-table td{color:var(--text)}
+#featureRecentSection{padding-top:18px}
+html[data-store-theme="light"]{--bg:#f3f6fb;--panel:#fff;--panel2:#e8eef7;--text:#172033;--muted:#64748b;--line:rgba(20,35,60,.14);color-scheme:light}
+html[data-store-theme="light"] body{background:#f3f6fb;color:#172033}
+html[data-store-theme="light"] .topbar{background:#ffffffeb}
+html[data-store-theme="light"] .product,html[data-store-theme="light"] .step,html[data-store-theme="light"] .faq-item,html[data-store-theme="light"] .review,html[data-store-theme="light"] .feature-modal-card,html[data-store-theme="light"] .cart-drawer{background:#fff;color:#172033}
+html[data-store-theme="light"] .field,html[data-store-theme="light"] .admin-row{background:#f8faff;color:#172033}
+html[data-store-theme="light"] footer{background:#e9eef6}
+html[data-store-theme="light"] .feature-modal-head{background:#fff}
+@media(max-width:580px){.feature-compare-bar{width:calc(100% - 24px);justify-content:center;flex-wrap:wrap;bottom:10px}.store-announcement{font-size:11px}}
+
 </style>
 </head>
 <body>
