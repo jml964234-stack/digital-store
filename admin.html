@@ -209,19 +209,19 @@ body{background:#080f1e}
           <section class="admin-section" id="admin-orders"><div class="manage-head"><div><h3>الطلبات</h3><p class="admin-note">طلبات العملاء وحالاتها. غيّر الحالة ليتمكن العميل من متابعتها.</p></div><button class="btn btn-ghost add-small" id="refreshOrders" type="button">تحديث الطلبات</button></div><div class="admin-list" id="adminOrderList"></div></section>
           <section class="admin-section" id="admin-reviews"><div class="manage-head"><div><h3>تقييمات المنتجات</h3><p class="admin-note">راجع التقييمات قبل نشرها للزوار.</p></div><button class="btn btn-ghost add-small" id="refreshReviews" type="button">تحديث التقييمات</button></div><div class="admin-list" id="adminReviewList"></div></section>
 <section class="admin-section" id="admin-announcements">
-<div class="manage-head"><div><h3>مركز الإعلانات</h3><p class="admin-note">صمّم إعلاناً بارزاً يظهر أعلى المتجر، وحدد موعد ظهوره وانتهائه.</p></div><span class="announcement-admin-mark">✦ إعلان مميز</span></div>
-<div class="announcement-admin-preview"><span id="announcementPreviewBadge">عرض خاص</span><div><strong id="announcementPreviewTitle">عنوان إعلانك يظهر هنا</strong><p id="announcementPreviewSubtitle">اكتب وصفاً قصيراً وجذاباً ليظهر لزوار المتجر.</p></div><small id="announcementPreviewTime">يظهر حسب الجدول المحدد</small></div>
+<div class="manage-head"><div><h3>مركز الإعلانات</h3><p class="admin-note">صمّم إعلاناً بارزاً يظهر أعلى المتجر، وحدد مدة ظهوره بالأيام والساعات.</p></div><span class="announcement-admin-mark">✦ إعلان مميز</span></div>
+<div class="announcement-admin-preview"><span id="announcementPreviewBadge">عرض خاص</span><div><strong id="announcementPreviewTitle">عنوان إعلانك يظهر هنا</strong><p id="announcementPreviewSubtitle">اكتب وصفاً قصيراً وجذاباً ليظهر لزوار المتجر.</p></div><small id="announcementPreviewTime">مدة الإعلان: بدون انتهاء</small></div>
 <form id="announcementForm" class="admin-grid add-form announcement-editor">
 <label class="admin-note wide">عنوان الإعلان<input class="field" id="announcementTitle" maxlength="90" placeholder="مثال: عروض نهاية العام"></label>
 <label class="admin-note wide">الوصف<textarea class="field" id="announcementSubtitle" rows="2" maxlength="180" placeholder="تفاصيل العرض أو الرسالة التي تريد إيصالها"></textarea></label>
 <label class="admin-note">الشارة الصغيرة<input class="field" id="announcementBadge" maxlength="28" placeholder="عرض لفترة محدودة"></label>
 <label class="admin-note">نص الزر<input class="field" id="announcementCta" maxlength="24" placeholder="اكتشف العرض"></label>
 <label class="admin-note">رابط الزر<input class="field" id="announcementUrl" type="url" placeholder="https://example.com أو رابط داخل المتجر"></label>
-<label class="admin-note">تاريخ ووقت البداية<input class="field" id="announcementStart" type="datetime-local"></label>
-<label class="admin-note">تاريخ ووقت النهاية<input class="field" id="announcementEnd" type="datetime-local"></label>
+<label class="admin-note">عدد الأيام<input class="field" id="announcementDays" type="number" min="0" max="3650" step="1" value="0" placeholder="مثال: 3"></label>
+<label class="admin-note">عدد الساعات<input class="field" id="announcementHours" type="number" min="0" max="23" step="1" value="0" placeholder="مثال: 5"></label>
 <label class="admin-note wide"><input type="checkbox" id="announcementActive"> تفعيل الإعلان ونشره للزوار</label>
 <div class="admin-actions wide"><button class="btn btn-gold" type="submit" id="announcementSave">حفظ ونشر الإعلان</button><button class="btn btn-ghost" id="announcementClear" type="button">مسح الحقول</button></div>
-</form><p class="admin-note">إذا تركت وقت البداية والنهاية فارغين، سيبقى الإعلان ظاهراً حتى توقفه يدوياً.</p>
+</form><p class="admin-note">حدد الأيام والساعات التي تريدها. اترك القيمتين صفراً ليبقى الإعلان ظاهراً حتى توقفه يدوياً.</p>
 </section>
           <div class="admin-actions"><button class="btn btn-ghost" id="adminRefresh" type="button">تحديث البيانات</button><button class="btn btn-ghost" id="adminLogout" type="button">تسجيل الخروج</button></div>
         </div>
@@ -396,13 +396,12 @@ function escapeHtml(value){return String(value).replace(/[&<>"']/g,c=>({"&":"&am
       }
     });
     document.querySelectorAll("[data-admin-tab]").forEach(b=>b.addEventListener("click",()=>switchAdminTab(b.dataset.adminTab)));
-    function localDateValue(value){if(!value)return "";const d=new Date(value);if(Number.isNaN(d.getTime()))return "";const p=n=>String(n).padStart(2,"0");return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+"T"+p(d.getHours())+":"+p(d.getMinutes());}
     function updateAnnouncementPreview(){
       $("announcementPreviewBadge").textContent=$("announcementBadge").value.trim()||"إعلان مميز";
       $("announcementPreviewTitle").textContent=$("announcementTitle").value.trim()||"عنوان إعلانك يظهر هنا";
       $("announcementPreviewSubtitle").textContent=$("announcementSubtitle").value.trim()||"اكتب وصفاً قصيراً وجذاباً ليظهر لزوار المتجر.";
-      const a=$("announcementStart").value,b=$("announcementEnd").value;
-      $("announcementPreviewTime").textContent=a||b?"من "+(a?new Date(a).toLocaleString("ar-SA"):"الآن")+" إلى "+(b?new Date(b).toLocaleString("ar-SA"):"حتى الإيقاف"):"يظهر حسب الجدول المحدد";
+      const days=Math.max(0,Number($("announcementDays").value)||0),hours=Math.max(0,Number($("announcementHours").value)||0);
+      $("announcementPreviewTime").textContent=days||hours?"مدة الإعلان: "+days+" يوم و "+hours+" ساعة":"بدون انتهاء — حتى توقفه يدوياً";
     }
     async function loadAnnouncementSettings(){
       const {data,error}=await supabase.from("store_settings").select("announcement_text,announcement_active,announcement_title,announcement_subtitle,announcement_badge,announcement_cta_text,announcement_cta_url,announcement_start_at,announcement_end_at").eq("id",1).maybeSingle();
@@ -410,19 +409,26 @@ function escapeHtml(value){return String(value).replace(/[&<>"']/g,c=>({"&":"&am
       $("announcementTitle").value=d.announcement_title||d.announcement_text||"";
       $("announcementSubtitle").value=d.announcement_subtitle||"";$("announcementBadge").value=d.announcement_badge||"";
       $("announcementCta").value=d.announcement_cta_text||"";$("announcementUrl").value=d.announcement_cta_url||"";
-      $("announcementStart").value=localDateValue(d.announcement_start_at);$("announcementEnd").value=localDateValue(d.announcement_end_at);
+      let duration=0;
+      if(d.announcement_start_at&&d.announcement_end_at){
+        const start=new Date(d.announcement_start_at).getTime(),end=new Date(d.announcement_end_at).getTime();
+        if(Number.isFinite(start)&&Number.isFinite(end)&&end>start)duration=Math.round((end-start)/3600000);
+      }
+      $("announcementDays").value=Math.floor(duration/24);
+      $("announcementHours").value=duration%24;
       $("announcementActive").checked=d.announcement_active===true;updateAnnouncementPreview();
     }
-    ["announcementTitle","announcementSubtitle","announcementBadge","announcementStart","announcementEnd"].forEach(id=>$(id).addEventListener("input",updateAnnouncementPreview));
-    $("announcementClear").addEventListener("click",()=>{$("announcementForm").reset();updateAnnouncementPreview();});
+    ["announcementTitle","announcementSubtitle","announcementBadge","announcementDays","announcementHours"].forEach(id=>$(id).addEventListener("input",updateAnnouncementPreview));
+    $("announcementClear").addEventListener("click",()=>{$("announcementForm").reset();$("announcementDays").value="0";$("announcementHours").value="0";updateAnnouncementPreview();});
     $("announcementForm").addEventListener("submit",async e=>{
       e.preventDefault();const button=$("announcementSave"),title=$("announcementTitle").value.trim();
       if(!title){adminMessage("اكتب عنوان الإعلان أولاً.");return;}
-      const url=$("announcementUrl").value.trim(),start=$("announcementStart").value,end=$("announcementEnd").value;
+      const url=$("announcementUrl").value.trim(),days=Number($("announcementDays").value||0),hours=Number($("announcementHours").value||0);
+      if(!Number.isInteger(days)||days<0||days>3650||!Number.isInteger(hours)||hours<0||hours>23){adminMessage("أدخل الأيام من 0 إلى 3650 والساعات من 0 إلى 23.");return;}
       if(url&&!/^https:\/\//i.test(url)&&!url.startsWith("#")&&!url.startsWith("/")){adminMessage("الرابط يجب أن يبدأ بـ https:// أو # أو /");return;}
-      if(start&&end&&new Date(end)<=new Date(start)){adminMessage("وقت النهاية يجب أن يكون بعد وقت البداية.");return;}
-      const payload={id:1,announcement_text:title,announcement_title:title,announcement_subtitle:$("announcementSubtitle").value.trim(),announcement_badge:$("announcementBadge").value.trim(),announcement_cta_text:$("announcementCta").value.trim(),announcement_cta_url:url,announcement_start_at:start?new Date(start).toISOString():null,announcement_end_at:end?new Date(end).toISOString():null,announcement_active:$("announcementActive").checked};
-      button.disabled=true;try{const {error}=await supabase.from("store_settings").upsert(payload,{onConflict:"id"});if(error)throw error;adminMessage("تم حفظ الإعلان بنجاح. حدّث المتجر لمعاينته.");}
+      const durationMs=(days*24+hours)*3600000,now=Date.now();
+      const payload={id:1,announcement_text:title,announcement_title:title,announcement_subtitle:$("announcementSubtitle").value.trim(),announcement_badge:$("announcementBadge").value.trim(),announcement_cta_text:$("announcementCta").value.trim(),announcement_cta_url:url,announcement_start_at:durationMs?new Date(now).toISOString():null,announcement_end_at:durationMs?new Date(now+durationMs).toISOString():null,announcement_active:$("announcementActive").checked};
+      button.disabled=true;try{const {error}=await supabase.from("store_settings").upsert(payload,{onConflict:"id"});if(error)throw error;adminMessage("تم حفظ الإعلان بنجاح. يبدأ العدّاد من لحظة النشر.");}
       catch(error){adminMessage("تعذر حفظ الإعلان: "+(error.message||error));}finally{button.disabled=false;}
     });
     async function loadSiteImages(){
