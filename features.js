@@ -23,6 +23,7 @@ function decorateCards(){
     art.appendChild(fav);
     const actions=card.querySelector(".product-actions");
     const detail=document.createElement("button");detail.type="button";detail.className="btn btn-ghost feature-details";detail.textContent="التفاصيل والتقييمات";detail.addEventListener("click",()=>openDetails(id));actions.prepend(detail);
+    addCompareButton(card,id);
   });
   saveFavorites();applyFavoriteFilter();
 }
