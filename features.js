@@ -99,7 +99,8 @@ async function secureCheckout(e){
   const {data,error}=await db.rpc("create_store_order",{p_customer_name:name,p_customer_phone:phone,p_items:items,p_discount_code:discount?.code||null});
   if(error){if(waWindow)waWindow.close();note("تعذر تسجيل الطلب: "+error.message);return;}
   const orderNo=data.order_number;
-  const msg="السلام عليكم، تم تسجيل طلبي في المتجر.\nرقم الطلب: "+orderNo+"\nالاسم: "+name+"\nالجوال: "+phone+"\nالإجمالي: "+money(data.total);
+  const orderLines=items.map(item=>{const p=products.find(x=>Number(x.id)===item.product_id);return (p?p.name:"منتج")+" × "+item.qty;});
+  const msg="السلام عليكم، تم تسجيل طلبي في المتجر.\nرقم الطلب: "+orderNo+"\nالاسم: "+name+"\nالجوال: "+phone+"\nالمنتجات: "+orderLines.join("، ")+"\nكود الخصم: "+(discount?.code||"بدون")+"\nالإجمالي: "+money(data.total);
   if(waWindow)waWindow.location.href="https://wa.me/"+whatsappNumber+"?text="+encodeURIComponent(msg);
   note("تم تسجيل الطلب. رقم طلبك: "+orderNo);
   const result=$("featureOrderResult");if(result)result.textContent="رقم طلبك: "+orderNo;
