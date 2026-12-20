@@ -78,6 +78,11 @@ for all to authenticated
 using (exists (select 1 from public.store_owners so where so.user_id = auth.uid()))
 with check (exists (select 1 from public.store_owners so where so.user_id = auth.uid()));
 
+grant select, insert, update, delete on public.discount_codes to authenticated;
+grant select, update on public.store_orders to authenticated;
+grant select, insert, update, delete on public.product_reviews to authenticated;
+grant select, insert on public.product_reviews to anon;
+
 grant usage, select on sequence public.discount_codes_id_seq to authenticated;
 grant usage, select on sequence public.product_reviews_id_seq to anon, authenticated;
 
