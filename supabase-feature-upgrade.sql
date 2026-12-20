@@ -11,7 +11,8 @@ create table if not exists public.discount_codes (
   is_active boolean not null default true,
   created_at timestamptz not null default now(),
   constraint discount_code_upper check (code = upper(trim(code))),
-  constraint discount_max_uses_positive check (max_uses is null or max_uses > 0)
+  constraint discount_max_uses_positive check (max_uses is null or max_uses > 0),
+  constraint discount_percent_limit check (discount_type <> 'percent' or discount_value <= 100)
 );
 
 create table if not exists public.store_orders (
@@ -113,7 +114,7 @@ declare
 begin
   if length(trim(coalesce(p_customer_name,''))) not between 2 and 80 then raise exception 'يرجى إدخال اسم صحيح'; end if;
   if length(regexp_replace(coalesce(p_customer_phone,''),'[^0-9]','','g')) not between 8 and 15 then raise exception 'رقم الجوال غير صحيح'; end if;
-  if jsonb_typeof(p_items) <> 'array' or jsonb_array_length(p_items) = 0 or jsonb_array_length(p_items) > 30 then raise exception 'قائمة المنتجات غير صحيحة'; end if;
+  if p_items is null or jsonb_typeof(p_items) is distinct from 'array' or jsonb_array_length(p_items) = 0 or jsonb_array_length(p_items) > 30 then raise exception 'قائمة المنتجات غير صحيحة'; end if;
   for v_item in select * from jsonb_array_elements(p_items) loop
     v_qty := (v_item->>'qty')::integer;
     if v_qty < 1 or v_qty > 50 then raise exception 'كمية المنتج غير صحيحة'; end if;
