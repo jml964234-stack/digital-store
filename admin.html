@@ -143,6 +143,7 @@ body{background:#080f1e}
             <button class="btn btn-ghost" data-admin-tab="categories" type="button">التصنيفات</button>
             <button class="btn btn-ghost" data-admin-tab="faq" type="button">الأسئلة الشائعة</button>
             <button class="btn btn-ghost" data-admin-tab="images" type="button">صور الموقع</button><button class="btn btn-ghost" data-admin-tab="coupons" type="button">أكواد الخصم</button><button class="btn btn-ghost" data-admin-tab="orders" type="button">الطلبات</button><button class="btn btn-ghost" data-admin-tab="reviews" type="button">التقييمات</button>
+<button class="btn btn-ghost" data-admin-tab="announcements" type="button">الإعلانات</button>
           </div>
           <section class="admin-section active" id="admin-products">
             <div class="manage-head"><div><h3>المنتجات</h3><p class="admin-note">جميع المنتجات المسجلة في متجرك.</p></div><button class="btn btn-gold add-small" id="showProductForm" type="button">+ إضافة منتج</button></div>
@@ -201,6 +202,14 @@ body{background:#080f1e}
           </section>
           <section class="admin-section" id="admin-orders"><div class="manage-head"><div><h3>الطلبات</h3><p class="admin-note">طلبات العملاء وحالاتها. غيّر الحالة ليتمكن العميل من متابعتها.</p></div><button class="btn btn-ghost add-small" id="refreshOrders" type="button">تحديث الطلبات</button></div><div class="admin-list" id="adminOrderList"></div></section>
           <section class="admin-section" id="admin-reviews"><div class="manage-head"><div><h3>تقييمات المنتجات</h3><p class="admin-note">راجع التقييمات قبل نشرها للزوار.</p></div><button class="btn btn-ghost add-small" id="refreshReviews" type="button">تحديث التقييمات</button></div><div class="admin-list" id="adminReviewList"></div></section>
+<section class="admin-section" id="admin-announcements">
+<div class="manage-head"><div><h3>إدارة الإعلانات</h3><p class="admin-note">اكتب الإعلان الذي يظهر أعلى المتجر لجميع الزوار.</p></div></div>
+<form id="announcementForm" class="admin-grid add-form">
+<textarea class="field wide" id="announcementText" rows="3" maxlength="220" placeholder="اكتب نص الإعلان هنا..." required></textarea>
+<label class="admin-note wide"><input type="checkbox" id="announcementActive" checked> الإعلان مفعل ويظهر للزوار</label>
+<div class="admin-actions wide"><button class="btn btn-gold" type="submit" id="announcementSave">حفظ الإعلان</button></div>
+</form><p class="admin-note">يمكنك تعديل النص أو إيقاف ظهوره في أي وقت.</p>
+</section>
           <div class="admin-actions"><button class="btn btn-ghost" id="adminRefresh" type="button">تحديث البيانات</button><button class="btn btn-ghost" id="adminLogout" type="button">تسجيل الخروج</button></div>
         </div>
       </div>
@@ -246,6 +255,7 @@ function escapeHtml(value){return String(value).replace(/[&<>"']/g,c=>({"&":"&am
         FAQ=(f.data||[]).map(x=>({id:x.id,q:x.question||"",a:x.answer||"",sortOrder:x.sort_order||0}));
         renderAdminLists();fillProductCategories();
         await loadSiteImages();
+        await loadAnnouncementSettings();
         await loadFeatureAdminData();
         adminMessage("تم تحديث بيانات الإدارة.");
       }catch(e){adminMessage("تعذر تحديث البيانات: "+(e.message||e));}
@@ -373,6 +383,23 @@ function escapeHtml(value){return String(value).replace(/[&<>"']/g,c=>({"&":"&am
       }
     });
     document.querySelectorAll("[data-admin-tab]").forEach(b=>b.addEventListener("click",()=>switchAdminTab(b.dataset.adminTab)));
+    async function loadAnnouncementSettings(){
+      const {data,error}=await supabase.from("store_settings").select("announcement_text,announcement_active").eq("id",1).maybeSingle();
+      if(error)throw error;
+      $("announcementText").value=data?.announcement_text||"";
+      $("announcementActive").checked=data?.announcement_active!==false;
+    }
+    $("announcementForm").addEventListener("submit",async e=>{
+      e.preventDefault();const button=$("announcementSave"),text=$("announcementText").value.trim();
+      if(!text){adminMessage("اكتب نص الإعلان أولاً.");return;}
+      button.disabled=true;
+      try{
+        const {error}=await supabase.from("store_settings").update({announcement_text:text,announcement_active:$("announcementActive").checked}).eq("id",1);
+        if(error)throw error;
+        adminMessage("تم حفظ الإعلان. سيظهر للزوار بعد تحديث المتجر.");
+      }catch(error){adminMessage("تعذر حفظ الإعلان: "+(error.message||error));}
+      finally{button.disabled=false;}
+    });
     async function loadSiteImages(){
       const {data,error}=await supabase.from("store_settings").select("logo_image_url,hero_image_url,background_image_url,how_image_url,app_image_url").eq("id",1).maybeSingle();
       if(error)throw error;
