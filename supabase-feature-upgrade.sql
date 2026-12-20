@@ -127,7 +127,7 @@ begin
   if jsonb_array_length(p_items) = 0 or jsonb_array_length(p_items) > 30 then raise exception 'قائمة المنتجات غير صحيحة'; end if;
   for v_item in select * from jsonb_array_elements(p_items) loop
     v_qty := (v_item->>'qty')::integer;
-    if v_qty < 1 or v_qty > 50 then raise exception 'كمية المنتج غير صحيحة'; end if;
+    if v_qty is null or v_qty < 1 or v_qty > 50 then raise exception 'كمية المنتج غير صحيحة'; end if;
     select * into v_product from public.products where id = (v_item->>'product_id')::bigint and available = true;
     if not found then raise exception 'أحد المنتجات لم يعد متاحاً'; end if;
     v_subtotal := v_subtotal + (v_product.price * v_qty);
