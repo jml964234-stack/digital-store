@@ -61,7 +61,7 @@
     <div class="container nav">
       <a class="brand" href="#"><span class="brand-mark"><img src="logo.png" alt="شعار المتجر" decoding="async"></span><span id="storeName">متجر رقمي</span></a>
       <nav class="navlinks" aria-label="التنقل الرئيسي"><a href="#products">المنتجات</a><a href="#how">كيف يعمل؟</a><a href="#faq">الأسئلة الشائعة</a></nav>
-      <div class="nav-actions"><button class="btn btn-ghost cart-button" id="openCart">السلة <span class="cart-count" id="cartCount">0</span></button><a class="btn btn-gold contact-btn" href="#contact">تواصل معنا</a></div>
+      <div class="nav-actions"><button class="btn btn-ghost cart-button" id="openCart">السلة <span class="cart-count" id="cartCount">0</span></button><a class="btn btn-gold contact-btn" id="contactWhatsApp" href="#" target="_blank" rel="noopener">تواصل معنا</a></div>
     </div>
   </header>
   <main>
@@ -194,7 +194,8 @@
     function buyProduct(id){const p=PRODUCTS.find(x=>x.id===id);if(!p||!p.available)return;const msg="السلام عليكم، أرغب بطلب هذا المنتج من قسم («"+p.category+"»):\nالمنتج: "+p.name+"\nالسعر: "+money(p.price)+"\nرابط المنتج: "+productUrl(p);const url=whatsappUrl(msg);if(url)window.open(url,"_blank","noopener,noreferrer")}
     function addToCart(id){const p=PRODUCTS.find(x=>x.id===id);if(!p||!p.available)return;const item=cart.find(x=>x.id===id);if(item)item.qty++;else cart.push({id,qty:1});renderCart();notify("تمت إضافة المنتج إلى السلة")}
     function removeFromCart(id){const i=cart.findIndex(x=>x.id===id);if(i>-1)cart.splice(i,1);renderCart()}
-    function renderCart(){$("cartCount").textContent=cart.reduce((n,x)=>n+x.qty,0);$("cartItems").innerHTML=cart.length?cart.map(x=>{const p=PRODUCTS.find(y=>y.id===x.id);return '<div class="cart-item"><div><strong>'+escapeHtml(p.name)+'</strong><br><small>'+money(p.price)+' × '+x.qty+'</small></div><button class="remove" onclick="removeFromCart(\''+p.id+'\')">حذف</button></div>'}).join(""):'<div class="empty">سلتك فارغة حالياً.</div>';$("cartTotal").textContent=money(cart.reduce((n,x)=>n+PRODUCTS.find(p=>p.id===x.id).price*x.qty,0))}
+    function renderCart(){$("cartCount").textContent=cart.reduce((n,x)=>n+x.qty,0);$("cartItems").innerHTML=cart.length?cart.map(x=>{const p=PRODUCTS.find(y=>y.id===x.id);return '<div class="cart-item"><div><strong>'+escapeHtml(p.name)+'</strong><br><small>'+money(p.price)+' × '+x.qty+'</small></div><button class="remove" data-remove-cart="'+escapeHtml(p.id)+'">حذف</button></div>'}).join(""):'<div class="empty">سلتك فارغة حالياً.</div>';$("cartTotal").textContent=money(cart.reduce((n,x)=>n+PRODUCTS.find(p=>p.id===x.id).price*x.qty,0))}
+    window.buyProduct=buyProduct;window.addToCart=addToCart;window.removeFromCart=removeFromCart;
     function toggleCart(show){$("cartDrawer").classList.toggle("show",show);$("drawerBackdrop").classList.toggle("show",show);$("cartDrawer").setAttribute("aria-hidden",String(!show))}
     function checkoutCart(){if(!cart.length){notify("أضف منتجاً إلى السلة أولاً");return}const lines=cart.map(x=>{const p=PRODUCTS.find(y=>y.id===x.id);return "• "+p.name+" × "+x.qty+" — "+money(p.price*x.qty)+"\n"+productUrl(p)});const total=cart.reduce((n,x)=>n+PRODUCTS.find(p=>p.id===x.id).price*x.qty,0);const msg="السلام عليكم، أرغب بطلب المنتجات التالية:\n\n"+lines.join("\n\n")+"\n\nالإجمالي التقريبي: "+money(total);const url=whatsappUrl(msg);if(url)window.open(url,"_blank","noopener,noreferrer")}
     function renderFAQ(){$("faqList").innerHTML=FAQ.map((x,i)=>'<div class="faq-item"><button class="faq-q" aria-expanded="false" onclick="this.parentElement.classList.toggle(\'open\');this.setAttribute(\'aria-expanded\',this.parentElement.classList.contains(\'open\'))">'+escapeHtml(x.q)+'<span>＋</span></button><div class="faq-a">'+escapeHtml(x.a)+'</div></div>').join("")}
@@ -252,6 +253,8 @@
       REVIEWS = (reviewsRes.data || []).map(x => ({name:x.customer_name || "عميل", text:x.review_text || ""}));
     }
 
+    function setWhatsAppLinks(){const url=whatsappUrl("السلام عليكم، أرغب بالتواصل معكم.");$("floatingWhatsApp").href=url||"#";$("contactWhatsApp").href=url||"#";}
+
     async function init(){
       document.title=STORE.name+" | منتجات وخدمات رقمية";
       $("storeName").textContent=STORE.name;
@@ -260,13 +263,14 @@
       $("year").textContent=new Date().getFullYear();
       $("emailLink").href=STORE.email?"mailto:"+STORE.email:"#";
       [["instagramLink",STORE.instagram],["tiktokLink",STORE.tiktok],["snapLink",STORE.snapchat]].forEach(([id,url])=>{if(url){$(id).href=safeExternal(url)}else{$(id).style.display="none"}});
-      $("floatingWhatsApp").addEventListener("click",e=>{e.preventDefault();const url=whatsappUrl("السلام عليكم، أرغب بالتواصل معكم.");if(url)window.open(url,"_blank","noopener,noreferrer")});
+      setWhatsAppLinks();
       renderCategories();
       renderProducts();
       renderFAQ();
       renderReviews();
       renderCart();
       await loadStoreData();
+      setWhatsAppLinks();
       // Apply site images only after their URLs have been loaded from Supabase.
       if(STORE.logoImageUrl)document.querySelectorAll(".brand-mark img").forEach(img=>{img.src=STORE.logoImageUrl;});
       if(STORE.heroImageUrl){const hero=document.querySelector(".hero-banner");hero.style.backgroundImage="linear-gradient(110deg,rgba(10,16,32,.38),rgba(10,16,32,.86)),url("+JSON.stringify(STORE.heroImageUrl)+")";}
