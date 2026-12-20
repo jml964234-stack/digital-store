@@ -172,3 +172,7 @@ revoke all on function public.lookup_store_order(text,text) from public;
 grant execute on function public.preview_discount_code(text,numeric) to anon, authenticated;
 grant execute on function public.create_store_order(text,text,jsonb,text) to anon, authenticated;
 grant execute on function public.lookup_store_order(text,text) to anon, authenticated;
+
+
+-- Owner-managed announcement text and visibility.
+alter table public.store_settings add column if not exists announcement_text text not null default '', add column if not exists announcement_active boolean not null default false;
