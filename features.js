@@ -1,6 +1,7 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 const db = createClient("https://mxwsmdoibuavnobujhmx.supabase.co","sb_publishable_aHGIqtPxvSSmD8NtlNxXmg_F0DL4zeF");
 const $ = id => document.getElementById(id);
+const safeUrl = v => { try { const u=new URL(v); return ["https:","http:"].includes(u.protocol)?u.href:""; } catch { return ""; } };
 const esc = v => String(v ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money = n => new Intl.NumberFormat("ar-SA").format(Number(n)||0)+" ر.س";
 const note = t => { let n=$("notice"); if(n){n.textContent=t;n.classList.add("show");setTimeout(()=>n.classList.remove("show"),2800);} };
@@ -8,6 +9,7 @@ let products = [];
 let favorites = new Set();
 let discount = null;
 let detailProduct = null;
+let whatsappNumber = "966553416072";
 try { favorites = new Set(JSON.parse(localStorage.getItem("digitalStoreFavorites")||"[]").map(String)); } catch {}
 function saveFavorites(){localStorage.setItem("digitalStoreFavorites",JSON.stringify([...favorites]));const n=$("favoriteCount");if(n)n.textContent=favorites.size;}
 function cardId(card){return card.id.startsWith("prod-")?card.id.slice(5):"";}
@@ -46,8 +48,8 @@ function ensureDetailsModal(){
 async function openDetails(id){
   detailProduct=products.find(x=>String(x.id)===String(id));if(!detailProduct)return;
   ensureDetailsModal();const p=detailProduct;
-  $("featureDetailBody").innerHTML='<div class="feature-art">'+(p.image_url?'<img src="'+esc(p.image_url)+'" alt="'+esc(p.name)+'">':'<span>'+esc(p.icon||"📦")+'</span>')+'</div><small>'+esc(p.category||"")+'</small><h2>'+esc(p.name)+'</h2><p>'+esc(p.description||"")+'</p><ul>'+((Array.isArray(p.features)?p.features:[]).map(x=>'<li>'+esc(x)+'</li>').join(""))+'</ul><div class="feature-price">'+money(p.price)+'</div><button type="button" class="btn btn-gold" id="featureBuy">شراء الآن عبر واتساب</button><h3>تقييمات العملاء</h3><div id="featureReviews">جارٍ تحميل التقييمات...</div><form id="featureReviewForm" class="feature-form"><strong>أضف تقييمك</strong><input class="field" name="customer_name" maxlength="80" placeholder="اسمك" required><select class="field" name="rating"><option value="5">★★★★★ ممتاز</option><option value="4">★★★★ جيد جداً</option><option value="3">★★★ جيد</option><option value="2">★★ مقبول</option><option value="1">★ ضعيف</option></select><textarea class="field" name="review_text" maxlength="1000" rows="3" placeholder="اكتب رأيك" required></textarea><button class="btn btn-gold" type="submit">إرسال التقييم</button><small>سيظهر التقييم بعد مراجعته من إدارة المتجر.</small></form>';
-  $("featureBuy").addEventListener("click",()=>{const w=window.open("https://wa.me/966553416072?text="+encodeURIComponent("السلام عليكم، أرغب بطلب "+p.name+" بسعر "+p.price+" ر.س"),"_blank","noopener,noreferrer");});
+  $("featureDetailBody").innerHTML='<div class="feature-art">'+(safeUrl(p.image_url)?'<img src="'+esc(safeUrl(p.image_url))+'" alt="'+esc(p.name)+'">':'<span>'+esc(p.icon||"📦")+'</span>')+'</div><small>'+esc(p.category||"")+'</small><h2>'+esc(p.name)+'</h2><p>'+esc(p.description||"")+'</p><ul>'+((Array.isArray(p.features)?p.features:[]).map(x=>'<li>'+esc(x)+'</li>').join(""))+'</ul><div class="feature-price">'+money(p.price)+'</div><button type="button" class="btn btn-gold" id="featureBuy">شراء الآن عبر واتساب</button><h3>تقييمات العملاء</h3><div id="featureReviews">جارٍ تحميل التقييمات...</div><form id="featureReviewForm" class="feature-form"><strong>أضف تقييمك</strong><input class="field" name="customer_name" maxlength="80" placeholder="اسمك" required><select class="field" name="rating"><option value="5">★★★★★ ممتاز</option><option value="4">★★★★ جيد جداً</option><option value="3">★★★ جيد</option><option value="2">★★ مقبول</option><option value="1">★ ضعيف</option></select><textarea class="field" name="review_text" maxlength="1000" rows="3" placeholder="اكتب رأيك" required></textarea><button class="btn btn-gold" type="submit">إرسال التقييم</button><small>سيظهر التقييم بعد مراجعته من إدارة المتجر.</small></form>';
+  $("featureBuy").addEventListener("click",()=>{const w=window.open("https://wa.me/"+whatsappNumber+"?text="+encodeURIComponent("السلام عليكم، أرغب بطلب "+p.name+" بسعر "+p.price+" ر.س"),"_blank","noopener,noreferrer");});
   $("featureReviewForm").addEventListener("submit",submitReview);
   $("featureDetailsModal").classList.add("show");
   const {data,error}=await db.from("product_reviews").select("customer_name,rating,review_text,created_at").eq("product_id",p.id).eq("is_approved",true).order("created_at",{ascending:false});
@@ -91,11 +93,12 @@ async function secureCheckout(e){
   const name=$("featureCustomerName").value.trim(),phone=$("featureCustomerPhone").value.trim(),items=cartItems();
   if(name.length<2||phone.replace(/\D/g,"").length<8){note("أدخل الاسم ورقم الجوال لإكمال الطلب.");return;}
   if(!items.length){note("السلة فارغة.");return;}
+  const waWindow=window.open("about:blank","_blank");
   const {data,error}=await db.rpc("create_store_order",{p_customer_name:name,p_customer_phone:phone,p_items:items,p_discount_code:discount?.code||null});
-  if(error){note("تعذر تسجيل الطلب: "+error.message);return;}
+  if(error){if(waWindow)waWindow.close();note("تعذر تسجيل الطلب: "+error.message);return;}
   const orderNo=data.order_number;
   const msg="السلام عليكم، تم تسجيل طلبي في المتجر.\nرقم الطلب: "+orderNo+"\nالاسم: "+name+"\nالجوال: "+phone+"\nالإجمالي: "+money(data.total);
-  window.open("https://wa.me/966553416072?text="+encodeURIComponent(msg),"_blank","noopener,noreferrer");
+  if(waWindow)waWindow.location.href="https://wa.me/"+whatsappNumber+"?text="+encodeURIComponent(msg);
   note("تم تسجيل الطلب. رقم طلبك: "+orderNo);
   const result=$("featureOrderResult");if(result)result.textContent="رقم طلبك: "+orderNo;
   document.querySelectorAll("#cartItems .remove").forEach(b=>b.click());
@@ -115,8 +118,9 @@ function addTrackingSection(){
   });
 }
 async function init(){
-  const {data,error}=await db.from("products").select("id,name,category_id,price,old_price,description,icon,image_url,features,available,categories(name)").eq("available",true);
-  if(!error)products=data.map(p=>({...p,category:p.categories?.name||""}));
+  const [productRes,settingsRes]=await Promise.all([db.from("products").select("id,name,category_id,price,old_price,description,icon,image_url,features,available,categories(name)").eq("available",true),db.from("store_settings").select("whatsapp").eq("id",1).maybeSingle()]);
+  if(!productRes.error)products=productRes.data.map(p=>({...p,category:p.categories?.name||""}));
+  if(settingsRes.data?.whatsapp)whatsappNumber=String(settingsRes.data.whatsapp).replace(/\D/g,"");
   addFavoritesControl();addCartExtras();addTrackingSection();
   const grid=$("productsGrid");if(grid){new MutationObserver(decorateCards).observe(grid,{childList:true,subtree:true});decorateCards();}
 }
