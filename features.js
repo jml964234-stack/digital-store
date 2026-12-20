@@ -132,6 +132,15 @@ function addAnnouncement(d){
   const title=String(d.announcement_title||d.announcement_text||"").trim();if(!title)return;
   const now=Date.now(),start=d.announcement_start_at?new Date(d.announcement_start_at).getTime():0,end=d.announcement_end_at?new Date(d.announcement_end_at).getTime():Infinity;
   if((start&&now<start)||(end!==Infinity&&now>end))return;
+  if(!document.getElementById("premiumAnnouncementStyles")){const style=document.createElement("style");style.id="premiumAnnouncementStyles";style.textContent=`
+.store-announcement-premium{position:relative;z-index:30;padding:13px 18px;color:#fff;background:radial-gradient(circle at 8% 20%,#d7a64b25,transparent 28%),linear-gradient(105deg,#172943,#0c1729 72%);border-bottom:1px solid #e6c16b66;box-shadow:0 9px 28px #0003}
+.store-announcement-inner{width:min(1180px,100%);margin:auto;display:flex;align-items:center;justify-content:center;gap:16px;padding:0 34px;min-height:48px}
+.store-announcement-badge{flex:none;padding:5px 11px;border-radius:30px;background:linear-gradient(135deg,#ffe7a5,#d9ad55);color:#172033;font-size:11px;font-weight:900}
+.store-announcement-copy{text-align:right;display:grid;gap:1px}.store-announcement-copy strong{font-size:15px;color:#ffe6a0}.store-announcement-copy p{margin:0;color:#d0d9e7;font-size:12px}.store-announcement-time{color:#9eacc0;font-size:10px}
+.store-announcement-cta{flex:none;padding:8px 15px;border:1px solid #f0c86988;border-radius:11px;color:#ffe6a0;text-decoration:none;font-size:12px;font-weight:800;transition:.2s}.store-announcement-cta:hover{background:#f0c869;color:#172033}
+.store-announcement-close{position:absolute;left:14px;top:50%;transform:translateY(-50%);border:0;background:#ffffff12;color:#fff;border-radius:9px;width:30px;height:30px;font-size:20px;cursor:pointer}
+@media(max-width:650px){.store-announcement-inner{flex-wrap:wrap;justify-content:flex-start;gap:8px;padding:0 24px 0 0}.store-announcement-copy{flex:1 1 100%;order:2}.store-announcement-cta{order:3}.store-announcement-badge{order:1}.store-announcement-copy strong{font-size:13px}.store-announcement-copy p{font-size:11px}}
+`;document.head.appendChild(style);}
   const bar=document.createElement("aside");bar.id="storeAnnouncement";bar.className="store-announcement-premium";bar.setAttribute("aria-label","إعلان المتجر");
   const inner=document.createElement("div");inner.className="store-announcement-inner";
   const badge=document.createElement("span");badge.className="store-announcement-badge";badge.textContent=d.announcement_badge||"إعلان مميز";
