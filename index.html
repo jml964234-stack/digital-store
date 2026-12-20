@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0a1020">
   <meta name="description" content="متجر المنتجات والخدمات الرقمية — اختر ما تحتاجه واطلبه بسهولة عبر واتساب.">
   <title>متجر رقمي | منتجات وخدمات جاهزة</title>
-  <link rel="icon" type="image/png" href="logo.png" sizes="any">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -272,11 +272,6 @@
       if(STORE.heroImageUrl){const hero=document.querySelector(".hero-banner");hero.style.backgroundImage="linear-gradient(110deg,rgba(10,16,32,.38),rgba(10,16,32,.86)),url("+JSON.stringify(STORE.heroImageUrl)+")";}
       if(STORE.backgroundImageUrl)document.body.style.backgroundImage="linear-gradient(rgba(10,16,32,.90),rgba(10,16,32,.95)),url("+JSON.stringify(STORE.backgroundImageUrl)+")";
       if(STORE.howImageUrl){const how=document.querySelector(".how-visual img");if(how)how.src=STORE.howImageUrl;}
-      const faviconUrl=STORE.logoImageUrl||STORE.appImageUrl;
-      if(faviconUrl){
-        let icon=document.querySelector('link[rel="icon"]');if(!icon){icon=document.createElement("link");icon.rel="icon";document.head.appendChild(icon);}
-        icon.type="image/png";icon.href=faviconUrl;
-      }
       const socialImageUrl=STORE.appImageUrl||STORE.logoImageUrl;
       if(socialImageUrl){
         let og=document.querySelector('meta[property="og:image"]');if(!og){og=document.createElement("meta");og.setAttribute("property","og:image");document.head.appendChild(og);}og.content=socialImageUrl;
