@@ -19,7 +19,7 @@ function decorateCards(){
     card.dataset.featuresReady="1";
     const art=card.querySelector(".product-art");
     const fav=document.createElement("button");fav.type="button";fav.className="feature-favorite"+(favorites.has(id)?" active":"");fav.textContent=favorites.has(id)?"♥":"♡";fav.setAttribute("aria-label","إضافة للمفضلة");
-    fav.addEventListener("click",()=>{if(favorites.has(id))favorites.delete(id);else favorites.add(id);saveFavorites();fav.classList.toggle("active",favorites.has(id));fav.textContent=favorites.has(id)?"♥":"♡";});
+    fav.addEventListener("click",()=>{if(favorites.has(id))favorites.delete(id);else favorites.add(id);saveFavorites();fav.classList.toggle("active",favorites.has(id));fav.textContent=favorites.has(id)?"♥":"♡";applyFavoriteFilter();});
     art.appendChild(fav);
     const actions=card.querySelector(".product-actions");
     const detail=document.createElement("button");detail.type="button";detail.className="btn btn-ghost feature-details";detail.textContent="التفاصيل والتقييمات";detail.addEventListener("click",()=>openDetails(id));actions.prepend(detail);
@@ -29,7 +29,7 @@ function decorateCards(){
 let favoritesOnly=false;
 function applyFavoriteFilter(){
   document.querySelectorAll("#productsGrid .product").forEach(card=>{const id=cardId(card);card.style.display=(!favoritesOnly||favorites.has(id))?"":"none";});
-  const count=$("resultsCount");if(count&&favoritesOnly)count.textContent="المنتجات المحفوظة في المفضلة";
+  const count=$("resultsCount");if(count)count.textContent=favoritesOnly?"المنتجات المحفوظة في المفضلة":"جميع المنتجات";
 }
 function addFavoritesControl(){
   const nav=document.querySelector(".nav-actions");if(!nav||$("featureFavoritesToggle"))return;
