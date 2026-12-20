@@ -28,8 +28,9 @@ function decorateCards(){
 }
 let favoritesOnly=false;
 function applyFavoriteFilter(){
-  document.querySelectorAll("#productsGrid .product").forEach(card=>{const id=cardId(card);card.style.display=(!favoritesOnly||favorites.has(id))?"":"none";});
-  const count=$("resultsCount");if(count)count.textContent=favoritesOnly?"المنتجات المحفوظة في المفضلة":"جميع المنتجات";
+  let visible=0;
+  document.querySelectorAll("#productsGrid .product").forEach(card=>{const id=cardId(card),show=!favoritesOnly||favorites.has(id);card.style.display=show?"":"none";if(show)visible++;});
+  const count=$("resultsCount");if(count)count.textContent=favoritesOnly?"المفضلة: "+visible+" منتج":"عرض "+visible+" منتج";
 }
 function addFavoritesControl(){
   const nav=document.querySelector(".nav-actions");if(!nav||$("featureFavoritesToggle"))return;
