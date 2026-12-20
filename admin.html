@@ -254,7 +254,7 @@ function escapeHtml(value){return String(value).replace(/[&<>"']/g,c=>({"&":"&am
       const result=id?await supabase.from("discount_codes").update(payload).eq("id",id):await supabase.from("discount_codes").insert(payload);if(result.error){adminMessage("تعذر حفظ الكود: "+result.error.message);return;}
       $("couponForm").reset();$("couponEditId").value="";$("couponActive").checked=true;await loadCoupons();adminMessage(id?"تم تحديث كود الخصم.":"تم حفظ كود الخصم.");
     });
-    $("couponReset").addEventListener("click",()=>{$("couponForm").reset();$("couponActive").checked=true;});
+    $("couponReset").addEventListener("click",()=>{$("couponForm").reset();$("couponEditId").value="";$("couponActive").checked=true;});
     $("adminCouponList").addEventListener("click",async e=>{
       const edit=e.target.closest("[data-coupon-edit]"),t=e.target.closest("[data-coupon-toggle]"),d=e.target.closest("[data-coupon-delete]");
       if(edit){const {data,error}=await supabase.from("discount_codes").select("*").eq("id",edit.dataset.couponEdit).single();if(error){adminMessage(error.message);return;}$("couponEditId").value=data.id;$("couponCode").value=data.code;$("couponType").value=data.discount_type;$("couponValue").value=data.discount_value;$("couponMaxUses").value=data.max_uses||"";$("couponExpiry").value=data.expires_at?data.expires_at.slice(0,10):"";$("couponActive").checked=data.is_active;$("couponForm").scrollIntoView({behavior:"smooth",block:"center"});return;}
