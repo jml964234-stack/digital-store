@@ -220,7 +220,7 @@ body{background:#080f1e}
 <label class="admin-note">عدد الأيام<input class="field" id="announcementDays" type="number" min="0" max="3650" step="1" value="0" placeholder="مثال: 3"></label>
 <label class="admin-note">عدد الساعات<input class="field" id="announcementHours" type="number" min="0" max="23" step="1" value="0" placeholder="مثال: 5"></label>
 <label class="admin-note wide"><input type="checkbox" id="announcementActive"> تفعيل الإعلان ونشره للزوار</label>
-<div class="admin-actions wide"><button class="btn btn-gold" type="submit" id="announcementSave">حفظ ونشر الإعلان</button><button class="btn btn-ghost" id="announcementClear" type="button">مسح الحقول</button></div>
+<div class="admin-actions wide"><button class="btn btn-gold" type="submit" id="announcementSave">حفظ ونشر الإعلان</button><button class="btn btn-ghost" id="announcementPause" type="button">إيقاف مؤقت</button><button class="btn btn-ghost" id="announcementRestart" type="button">إعادة تشغيل العدّاد</button><button class="btn btn-ghost" id="announcementClear" type="button">مسح الحقول</button></div>
 </form><p class="admin-note">حدد الأيام والساعات التي تريدها. اترك القيمتين صفراً ليبقى الإعلان ظاهراً حتى توقفه يدوياً.</p>
 </section>
           <div class="admin-actions"><button class="btn btn-ghost" id="adminRefresh" type="button">تحديث البيانات</button><button class="btn btn-ghost" id="adminLogout" type="button">تسجيل الخروج</button></div>
@@ -420,6 +420,37 @@ function escapeHtml(value){return String(value).replace(/[&<>"']/g,c=>({"&":"&am
     }
     ["announcementTitle","announcementSubtitle","announcementBadge","announcementDays","announcementHours"].forEach(id=>$(id).addEventListener("input",updateAnnouncementPreview));
     $("announcementClear").addEventListener("click",()=>{$("announcementForm").reset();$("announcementDays").value="0";$("announcementHours").value="0";updateAnnouncementPreview();});
+    $("announcementPause").addEventListener("click",async()=>{
+      const button=$("announcementPause");button.disabled=true;
+      try{
+        const {error}=await supabase.from("store_settings").update({announcement_active:false}).eq("id",1);
+        if(error)throw error;
+        $("announcementActive").checked=false;
+        adminMessage("تم إيقاف الإعلان مؤقتاً. إعداداته ومدته محفوظة.");
+      }catch(error){adminMessage("تعذر إيقاف الإعلان: "+(error.message||error));}
+      finally{button.disabled=false;}
+    });
+    $("announcementRestart").addEventListener("click",async()=>{
+      const button=$("announcementRestart");button.disabled=true;
+      try{
+        const {data,error:readError}=await supabase.from("store_settings").select("announcement_start_at,announcement_end_at,announcement_title,announcement_text").eq("id",1).maybeSingle();
+        if(readError)throw readError;
+        if(!data||!(data.announcement_title||data.announcement_text)){throw new Error("احفظ إعلاناً أولاً قبل إعادة تشغيل العدّاد.");}
+        let duration=0;
+        if(data.announcement_start_at&&data.announcement_end_at){
+          const start=new Date(data.announcement_start_at).getTime(),end=new Date(data.announcement_end_at).getTime();
+          if(Number.isFinite(start)&&Number.isFinite(end)&&end>start)duration=end-start;
+        }
+        const now=Date.now();
+        const payload={announcement_active:true};
+        if(duration){payload.announcement_start_at=new Date(now).toISOString();payload.announcement_end_at=new Date(now+duration).toISOString();}
+        const {error}=await supabase.from("store_settings").update(payload).eq("id",1);
+        if(error)throw error;
+        $("announcementActive").checked=true;
+        adminMessage(duration?"تم نشر الإعلان وإعادة العدّاد من البداية بنفس المدة.":"تم نشر الإعلان مجدداً. لا توجد مدة انتهاء محددة.");
+      }catch(error){adminMessage("تعذر إعادة تشغيل الإعلان: "+(error.message||error));}
+      finally{button.disabled=false;}
+    });
     $("announcementForm").addEventListener("submit",async e=>{
       e.preventDefault();const button=$("announcementSave"),title=$("announcementTitle").value.trim();
       if(!title){adminMessage("اكتب عنوان الإعلان أولاً.");return;}
