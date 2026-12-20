@@ -74,6 +74,10 @@ body{background:#080f1e}
 #adminWelcome .admin-tabs button[data-admin-tab="categories"]:before{content:"◈"}
 #adminWelcome .admin-tabs button[data-admin-tab="faq"]:before{content:"?"}
 #adminWelcome .admin-tabs button[data-admin-tab="images"]:before{content:"▧"}
+#adminWelcome .admin-tabs button[data-admin-tab="coupons"]:before{content:"％"}
+#adminWelcome .admin-tabs button[data-admin-tab="orders"]:before{content:"▤"}
+#adminWelcome .admin-tabs button[data-admin-tab="reviews"]:before{content:"★"}
+@media(max-width:760px){#adminWelcome .admin-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .image-setting{display:grid;gap:10px;padding:15px;background:#0b1425;border:1px solid var(--line);border-radius:15px;min-width:0}
 .image-setting label{font-weight:800;color:var(--gold)}
 .image-preview{width:100%;height:150px;object-fit:contain;background:#15223a;border:1px dashed var(--line);border-radius:12px;padding:8px;visibility:hidden}
@@ -131,7 +135,7 @@ body{background:#080f1e}
             <button class="btn btn-ghost active" data-admin-tab="products" type="button">المنتجات</button>
             <button class="btn btn-ghost" data-admin-tab="categories" type="button">التصنيفات</button>
             <button class="btn btn-ghost" data-admin-tab="faq" type="button">الأسئلة الشائعة</button>
-            <button class="btn btn-ghost" data-admin-tab="images" type="button">صور الموقع</button>
+            <button class="btn btn-ghost" data-admin-tab="images" type="button">صور الموقع</button><button class="btn btn-ghost" data-admin-tab="coupons" type="button">أكواد الخصم</button><button class="btn btn-ghost" data-admin-tab="orders" type="button">الطلبات</button><button class="btn btn-ghost" data-admin-tab="reviews" type="button">التقييمات</button>
           </div>
           <section class="admin-section active" id="admin-products">
             <div class="manage-head"><div><h3>المنتجات</h3><p class="admin-note">جميع المنتجات المسجلة في متجرك.</p></div><button class="btn btn-gold add-small" id="showProductForm" type="button">+ إضافة منتج</button></div>
@@ -177,6 +181,19 @@ body{background:#080f1e}
             </div>
             <p class="admin-note" style="margin-top:14px">الحد الأقصى 5 ميجابايت لكل صورة. يفضّل WebP أو PNG، وصورة التطبيق مربعة.</p>
           </section>
+          <section class="admin-section" id="admin-coupons">
+            <div class="manage-head"><div><h3>أكواد الخصم</h3><p class="admin-note">أنشئ أكواداً بنسبة مئوية أو مبلغ ثابت، وحدد تاريخ الانتهاء وعدد الاستخدامات.</p></div></div>
+            <form id="couponForm" class="admin-grid add-form">
+              <input type="hidden" id="couponEditId"><input class="field" id="couponCode" placeholder="الكود مثل SAVE20" maxlength="40" required>
+              <select class="field" id="couponType"><option value="percent">نسبة مئوية %</option><option value="fixed">مبلغ ثابت ر.س</option></select>
+              <input class="field" id="couponValue" type="number" min="0.01" step="0.01" placeholder="قيمة الخصم" required>
+              <input class="field" id="couponMaxUses" type="number" min="1" placeholder="الحد الأقصى للاستخدام (اختياري)">
+              <input class="field" id="couponExpiry" type="date" aria-label="تاريخ الانتهاء"><label class="admin-note"><input id="couponActive" type="checkbox" checked> الكود مفعل</label>
+              <div class="admin-actions wide"><button class="btn btn-gold" type="submit">حفظ الكود</button><button class="btn btn-ghost" id="couponReset" type="button">تفريغ</button></div>
+            </form><div class="admin-list" id="adminCouponList"></div>
+          </section>
+          <section class="admin-section" id="admin-orders"><div class="manage-head"><div><h3>الطلبات</h3><p class="admin-note">طلبات العملاء وحالاتها. غيّر الحالة ليتمكن العميل من متابعتها.</p></div><button class="btn btn-ghost add-small" id="refreshOrders" type="button">تحديث الطلبات</button></div><div class="admin-list" id="adminOrderList"></div></section>
+          <section class="admin-section" id="admin-reviews"><div class="manage-head"><div><h3>تقييمات المنتجات</h3><p class="admin-note">راجع التقييمات قبل نشرها للزوار.</p></div><button class="btn btn-ghost add-small" id="refreshReviews" type="button">تحديث التقييمات</button></div><div class="admin-list" id="adminReviewList"></div></section>
           <div class="admin-actions"><button class="btn btn-ghost" id="adminRefresh" type="button">تحديث البيانات</button><button class="btn btn-ghost" id="adminLogout" type="button">تسجيل الخروج</button></div>
         </div>
       </div>
@@ -222,9 +239,46 @@ function escapeHtml(value){return String(value).replace(/[&<>"']/g,c=>({"&":"&am
         FAQ=(f.data||[]).map(x=>({id:x.id,q:x.question||"",a:x.answer||"",sortOrder:x.sort_order||0}));
         renderAdminLists();fillProductCategories();
         await loadSiteImages();
+        await loadFeatureAdminData();
         adminMessage("تم تحديث بيانات الإدارة.");
       }catch(e){adminMessage("تعذر تحديث البيانات: "+(e.message||e));}
     }
+    async function loadFeatureAdminData(){await Promise.all([loadCoupons(),loadOrders(),loadReviews()]);}
+    async function loadCoupons(){
+      const {data,error}=await supabase.from("discount_codes").select("*").order("created_at",{ascending:false});
+      if(error){$("adminCouponList").textContent="تعذر تحميل الأكواد: "+error.message;return;}
+      $("adminCouponList").innerHTML=(data||[]).map(c=>'<div class="admin-row"><div><strong>'+escapeHtml(c.code)+'</strong><small>'+(c.discount_type==="percent"?c.discount_value+"%":money(c.discount_value))+' · مستخدم '+c.used_count+(c.max_uses?" / "+c.max_uses:"")+' · '+(c.is_active?"مفعل":"متوقف")+'</small></div><div class="admin-row-actions"><button class="btn btn-ghost" data-coupon-toggle="'+c.id+'">'+(c.is_active?"إيقاف":"تفعيل")+'</button><button class="btn btn-ghost" data-coupon-delete="'+c.id+'">حذف</button></div></div>').join("")||'<p class="admin-note">لا توجد أكواد خصم بعد.</p>';
+    }
+    $("couponForm").addEventListener("submit",async e=>{
+      e.preventDefault();const payload={code:$("couponCode").value.trim().toUpperCase(),discount_type:$("couponType").value,discount_value:Number($("couponValue").value),max_uses:$("couponMaxUses").value?Number($("couponMaxUses").value):null,expires_at:$("couponExpiry").value?new Date($("couponExpiry").value+"T23:59:59").toISOString():null,is_active:$("couponActive").checked};
+      const {error}=await supabase.from("discount_codes").insert(payload);if(error){adminMessage("تعذر حفظ الكود: "+error.message);return;}
+      $("couponForm").reset();$("couponActive").checked=true;await loadCoupons();adminMessage("تم حفظ كود الخصم.");
+    });
+    $("couponReset").addEventListener("click",()=>{$("couponForm").reset();$("couponActive").checked=true;});
+    $("adminCouponList").addEventListener("click",async e=>{
+      const t=e.target.closest("[data-coupon-toggle]"),d=e.target.closest("[data-coupon-delete]");
+      if(t){const {data}=await supabase.from("discount_codes").select("is_active").eq("id",t.dataset.couponToggle).single();const {error}=await supabase.from("discount_codes").update({is_active:!data.is_active}).eq("id",t.dataset.couponToggle);if(error)adminMessage(error.message);else loadCoupons();}
+      if(d&&confirm("حذف كود الخصم؟")){const {error}=await supabase.from("discount_codes").delete().eq("id",d.dataset.couponDelete);if(error)adminMessage(error.message);else loadCoupons();}
+    });
+    async function loadOrders(){
+      const {data,error}=await supabase.from("store_orders").select("*").order("created_at",{ascending:false}).limit(100);
+      if(error){$("adminOrderList").textContent="تعذر تحميل الطلبات: "+error.message;return;}
+      const labels={pending:"بانتظار التأكيد",confirmed:"تم التأكيد",processing:"قيد التجهيز",completed:"مكتمل",cancelled:"ملغي"};
+      $("adminOrderList").innerHTML=(data||[]).map(o=>'<div class="admin-row"><div><strong>'+escapeHtml(o.order_number)+' · '+escapeHtml(o.customer_name)+'</strong><small>'+escapeHtml(o.customer_phone)+' · '+money(o.total)+' · '+new Date(o.created_at).toLocaleString("ar-SA")+'</small><small>'+(o.items||[]).map(x=>escapeHtml(x.name)+" × "+x.qty).join("، ")+'</small></div><div class="admin-row-actions"><select class="field" data-order-status="'+o.id+'" style="min-width:150px"><option value="pending" '+(o.status==="pending"?"selected":"")+'>بانتظار التأكيد</option><option value="confirmed" '+(o.status==="confirmed"?"selected":"")+'>تم التأكيد</option><option value="processing" '+(o.status==="processing"?"selected":"")+'>قيد التجهيز</option><option value="completed" '+(o.status==="completed"?"selected":"")+'>مكتمل</option><option value="cancelled" '+(o.status==="cancelled"?"selected":"")+'>ملغي</option></select></div></div>').join("")||'<p class="admin-note">لا توجد طلبات مسجلة حتى الآن.</p>';
+    }
+    $("adminOrderList").addEventListener("change",async e=>{const sel=e.target.closest("[data-order-status]");if(!sel)return;const {error}=await supabase.from("store_orders").update({status:sel.value}).eq("id",sel.dataset.orderStatus);if(error)adminMessage("تعذر تحديث حالة الطلب: "+error.message);else adminMessage("تم تحديث حالة الطلب.");});
+    async function loadReviews(){
+      const {data,error}=await supabase.from("product_reviews").select("*, products(name)").order("created_at",{ascending:false}).limit(200);
+      if(error){$("adminReviewList").textContent="تعذر تحميل التقييمات: "+error.message;return;}
+      $("adminReviewList").innerHTML=(data||[]).map(r=>'<div class="admin-row"><div><strong>'+escapeHtml(r.customer_name)+' · '+escapeHtml(r.products?.name||"منتج")+' · '+("★".repeat(r.rating))+'</strong><small>'+escapeHtml(r.review_text)+'</small><small>'+(r.is_approved?"منشور":"بانتظار المراجعة")+'</small></div><div class="admin-row-actions"><button class="btn btn-ghost" data-review-toggle="'+r.id+'">'+(r.is_approved?"إخفاء":"نشر")+'</button><button class="btn btn-ghost" data-review-delete="'+r.id+'">حذف</button></div></div>').join("")||'<p class="admin-note">لا توجد تقييمات حتى الآن.</p>';
+    }
+    $("adminReviewList").addEventListener("click",async e=>{
+      const t=e.target.closest("[data-review-toggle]"),d=e.target.closest("[data-review-delete]");
+      if(t){const {data}=await supabase.from("product_reviews").select("is_approved").eq("id",t.dataset.reviewToggle).single();const {error}=await supabase.from("product_reviews").update({is_approved:!data.is_approved}).eq("id",t.dataset.reviewToggle);if(error)adminMessage(error.message);else loadReviews();}
+      if(d&&confirm("حذف التقييم نهائياً؟")){const {error}=await supabase.from("product_reviews").delete().eq("id",d.dataset.reviewDelete);if(error)adminMessage(error.message);else loadReviews();}
+    });
+    $("refreshOrders").addEventListener("click",loadOrders);$("refreshReviews").addEventListener("click",loadReviews);
+
     function fillProductCategories(selected){
       $("pCategory").innerHTML=ADMIN_CATEGORIES.map(c=>'<option value="'+c.id+'">'+escapeHtml(c.name)+'</option>').join("");
       if(selected)$("pCategory").value=String(selected);
