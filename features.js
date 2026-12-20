@@ -127,15 +127,23 @@ let compareIds = new Set();
 let recentIds = [];
 try { recentIds = JSON.parse(localStorage.getItem("digitalStoreRecent")||"[]").map(String).slice(0,8); } catch {}
 function saveRecent(){localStorage.setItem("digitalStoreRecent",JSON.stringify(recentIds.slice(0,8)));}
-function addAnnouncement(message,isActive){
-  if($("storeAnnouncement"))return;
-  const text=String(message||"").trim();
-  if(isActive===false||!text)return;
-  const bar=document.createElement("div");bar.id="storeAnnouncement";bar.className="store-announcement";
-  const label=document.createElement("span");label.textContent="✨ "+text;
-  const close=document.createElement("button");close.type="button";close.setAttribute("aria-label","إغلاق الإعلان");close.textContent="×";
-  bar.append(label,close);document.body.prepend(bar);
-  close.addEventListener("click",()=>{bar.remove();sessionStorage.setItem("digitalStoreAnnouncementClosed","1");});
+function addAnnouncement(d){
+  if($("storeAnnouncement")||!d?.announcement_active)return;
+  const title=String(d.announcement_title||d.announcement_text||"").trim();if(!title)return;
+  const now=Date.now(),start=d.announcement_start_at?new Date(d.announcement_start_at).getTime():0,end=d.announcement_end_at?new Date(d.announcement_end_at).getTime():Infinity;
+  if((start&&now<start)||(end!==Infinity&&now>end))return;
+  const bar=document.createElement("aside");bar.id="storeAnnouncement";bar.className="store-announcement-premium";bar.setAttribute("aria-label","إعلان المتجر");
+  const inner=document.createElement("div");inner.className="store-announcement-inner";
+  const badge=document.createElement("span");badge.className="store-announcement-badge";badge.textContent=d.announcement_badge||"إعلان مميز";
+  const copy=document.createElement("div");copy.className="store-announcement-copy";
+  const heading=document.createElement("strong");heading.textContent=title;copy.appendChild(heading);
+  if(d.announcement_subtitle){const p=document.createElement("p");p.textContent=d.announcement_subtitle;copy.appendChild(p);}
+  const time=document.createElement("small");time.className="store-announcement-time";
+  if(end!==Infinity)time.textContent="ينتهي "+new Date(end).toLocaleString("ar-SA",{dateStyle:"medium",timeStyle:"short"});else if(start)time.textContent="بدأ "+new Date(start).toLocaleString("ar-SA",{dateStyle:"medium",timeStyle:"short"});
+  if(time.textContent)copy.appendChild(time);inner.append(badge,copy);
+  if(d.announcement_cta_text&&d.announcement_cta_url){const link=document.createElement("a");link.className="store-announcement-cta";link.textContent=d.announcement_cta_text;const raw=String(d.announcement_cta_url);if(raw.startsWith("#")||raw.startsWith("/"))link.href=raw;else{try{const u=new URL(raw);if(u.protocol==="https:")link.href=u.href;}catch{}}if(link.href)inner.appendChild(link);}
+  const close=document.createElement("button");close.type="button";close.className="store-announcement-close";close.setAttribute("aria-label","إغلاق الإعلان");close.textContent="×";
+  bar.append(inner,close);document.body.prepend(bar);close.addEventListener("click",()=>{bar.remove();sessionStorage.setItem("digitalStoreAnnouncementClosed","1");});
   if(sessionStorage.getItem("digitalStoreAnnouncementClosed")==="1")bar.remove();
 }
 function addThemeToggle(){
@@ -178,10 +186,10 @@ function renderRecentlyViewed(){
 }
 
 async function init(){
-  const [productRes,settingsRes]=await Promise.all([db.from("products").select("id,name,category_id,price,old_price,description,icon,image_url,features,available,categories(name)").eq("available",true),db.from("store_settings").select("whatsapp,announcement_text,announcement_active").eq("id",1).maybeSingle()]);
+  const [productRes,settingsRes]=await Promise.all([db.from("products").select("id,name,category_id,price,old_price,description,icon,image_url,features,available,categories(name)").eq("available",true),db.from("store_settings").select("whatsapp,announcement_text,announcement_active,announcement_title,announcement_subtitle,announcement_badge,announcement_cta_text,announcement_cta_url,announcement_start_at,announcement_end_at").eq("id",1).maybeSingle()]);
   if(!productRes.error)products=productRes.data.map(p=>({...p,category:p.categories?.name||""}));
   if(settingsRes.data?.whatsapp)whatsappNumber=String(settingsRes.data.whatsapp).replace(/\D/g,"");
-  addFavoritesControl();addCartExtras();addTrackingSection();addAnnouncement(settingsRes.data?.announcement_text,settingsRes.data?.announcement_active);addThemeToggle();renderRecentlyViewed();updateCompareBar();
+  addFavoritesControl();addCartExtras();addTrackingSection();addAnnouncement(settingsRes.data);addThemeToggle();renderRecentlyViewed();updateCompareBar();
   if(location.hash.startsWith("#product-"))openDetails(decodeURIComponent(location.hash.slice(9)));
   const grid=$("productsGrid");if(grid){new MutationObserver(decorateCards).observe(grid,{childList:true,subtree:true});decorateCards();}
 }
