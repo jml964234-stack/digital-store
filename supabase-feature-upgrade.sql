@@ -176,3 +176,14 @@ grant execute on function public.lookup_store_order(text,text) to anon, authenti
 
 -- Owner-managed announcement text and visibility.
 alter table public.store_settings add column if not exists announcement_text text not null default '', add column if not exists announcement_active boolean not null default false;
+
+
+-- Premium owner-managed announcement fields.
+alter table public.store_settings
+  add column if not exists announcement_title text not null default '',
+  add column if not exists announcement_subtitle text not null default '',
+  add column if not exists announcement_badge text not null default '',
+  add column if not exists announcement_cta_text text not null default '',
+  add column if not exists announcement_cta_url text not null default '',
+  add column if not exists announcement_start_at timestamptz,
+  add column if not exists announcement_end_at timestamptz;
