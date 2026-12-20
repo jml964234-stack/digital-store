@@ -78,6 +78,9 @@ for all to authenticated
 using (exists (select 1 from public.store_owners so where so.user_id = auth.uid()))
 with check (exists (select 1 from public.store_owners so where so.user_id = auth.uid()));
 
+grant usage, select on sequence public.discount_codes_id_seq to authenticated;
+grant usage, select on sequence public.product_reviews_id_seq to anon, authenticated;
+
 create or replace function public.preview_discount_code(p_code text, p_subtotal numeric)
 returns jsonb
 language plpgsql
