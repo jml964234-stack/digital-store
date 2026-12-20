@@ -256,14 +256,6 @@
       $("storeName").textContent=STORE.name;
       $("footerName").textContent=STORE.name;
       $("storeDescription").textContent=STORE.description;
-      if(STORE.logoImageUrl)document.querySelectorAll(".brand-mark img").forEach(img=>img.src=STORE.logoImageUrl);
-      if(STORE.heroImageUrl){const hero=document.querySelector(".hero-banner");hero.style.backgroundImage="linear-gradient(110deg,rgba(10,16,32,.38),rgba(10,16,32,.86)),url("+JSON.stringify(STORE.heroImageUrl)+")";}
-      if(STORE.backgroundImageUrl)document.body.style.backgroundImage="linear-gradient(rgba(10,16,32,.90),rgba(10,16,32,.95)),url("+JSON.stringify(STORE.backgroundImageUrl)+")";
-      if(STORE.howImageUrl){const how=document.querySelector(".how-visual img");if(how)how.src=STORE.howImageUrl;}
-      if(STORE.appImageUrl){
-        let icon=document.querySelector('link[rel="icon"]');if(!icon){icon=document.createElement("link");icon.rel="icon";document.head.appendChild(icon);}icon.href=STORE.appImageUrl;
-        let og=document.querySelector('meta[property="og:image"]');if(!og){og=document.createElement("meta");og.setAttribute("property","og:image");document.head.appendChild(og);}og.content=STORE.appImageUrl;
-      }
       $("year").textContent=new Date().getFullYear();
       $("emailLink").href=STORE.email?"mailto:"+STORE.email:"#";
       [["instagramLink",STORE.instagram],["tiktokLink",STORE.tiktok],["snapLink",STORE.snapchat]].forEach(([id,url])=>{if(url){$(id).href=safeExternal(url)}else{$(id).style.display="none"}});
@@ -274,6 +266,15 @@
       renderReviews();
       renderCart();
       await loadStoreData();
+      // Apply site images only after their URLs have been loaded from Supabase.
+      if(STORE.logoImageUrl)document.querySelectorAll(".brand-mark img").forEach(img=>{img.src=STORE.logoImageUrl;});
+      if(STORE.heroImageUrl){const hero=document.querySelector(".hero-banner");hero.style.backgroundImage="linear-gradient(110deg,rgba(10,16,32,.38),rgba(10,16,32,.86)),url("+JSON.stringify(STORE.heroImageUrl)+")";}
+      if(STORE.backgroundImageUrl)document.body.style.backgroundImage="linear-gradient(rgba(10,16,32,.90),rgba(10,16,32,.95)),url("+JSON.stringify(STORE.backgroundImageUrl)+")";
+      if(STORE.howImageUrl){const how=document.querySelector(".how-visual img");if(how)how.src=STORE.howImageUrl;}
+      if(STORE.appImageUrl){
+        let icon=document.querySelector('link[rel="icon"]');if(!icon){icon=document.createElement("link");icon.rel="icon";document.head.appendChild(icon);}icon.href=STORE.appImageUrl;
+        let og=document.querySelector('meta[property="og:image"]');if(!og){og=document.createElement("meta");og.setAttribute("property","og:image");document.head.appendChild(og);}og.content=STORE.appImageUrl;
+      }
       document.title=STORE.name+" | منتجات وخدمات رقمية";
       $("storeName").textContent=STORE.name;
       $("footerName").textContent=STORE.name;
