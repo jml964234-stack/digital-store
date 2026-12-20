@@ -49,6 +49,7 @@ function ensureDetailsModal(){
 async function openDetails(id){
   detailProduct=products.find(x=>String(x.id)===String(id));if(!detailProduct)return;
   history.replaceState(null,"",location.pathname+location.search+"#product-"+encodeURIComponent(id));
+  recentIds=[String(id),...recentIds.filter(x=>x!==String(id))].slice(0,8);saveRecent();renderRecentlyViewed();
   ensureDetailsModal();const p=detailProduct;
   $("featureDetailBody").innerHTML='<div class="feature-art">'+(safeUrl(p.image_url)?'<img src="'+esc(safeUrl(p.image_url))+'" alt="'+esc(p.name)+'">':'<span>'+esc(p.icon||"📦")+'</span>')+'</div><small>'+esc(p.category||"")+'</small><h2>'+esc(p.name)+'</h2><p>'+esc(p.description||"")+'</p><ul>'+((Array.isArray(p.features)?p.features:[]).map(x=>'<li>'+esc(x)+'</li>').join(""))+'</ul><div class="feature-price">'+money(p.price)+'</div><button type="button" class="btn btn-gold" id="featureBuy">شراء الآن عبر واتساب</button><h3>تقييمات العملاء</h3><div id="featureReviews">جارٍ تحميل التقييمات...</div><form id="featureReviewForm" class="feature-form"><strong>أضف تقييمك</strong><input class="field" name="customer_name" maxlength="80" placeholder="اسمك" required><select class="field" name="rating"><option value="5">★★★★★ ممتاز</option><option value="4">★★★★ جيد جداً</option><option value="3">★★★ جيد</option><option value="2">★★ مقبول</option><option value="1">★ ضعيف</option></select><textarea class="field" name="review_text" maxlength="1000" rows="3" placeholder="اكتب رأيك" required></textarea><button class="btn btn-gold" type="submit">إرسال التقييم</button><small>سيظهر التقييم بعد مراجعته من إدارة المتجر.</small></form>';
   $("featureBuy").addEventListener("click",()=>{const w=window.open("https://wa.me/"+whatsappNumber+"?text="+encodeURIComponent("السلام عليكم، أرغب بطلب "+p.name+" بسعر "+p.price+" ر.س"),"_blank","noopener,noreferrer");});
@@ -120,11 +121,62 @@ function addTrackingSection(){
     box.innerHTML='<div class="feature-order-card"><b>حالة الطلب: '+labels[o.status]+'</b><p>رقم الطلب: '+esc(o.order_number)+'</p><p>الإجمالي: '+money(o.total)+'</p><p>المنتجات: '+o.items.map(x=>esc(x.name)+" × "+x.qty).join("، ")+'</p><small>'+new Date(o.created_at).toLocaleString("ar-SA")+'</small></div>';
   });
 }
+
+let compareIds = new Set();
+let recentIds = [];
+try { recentIds = JSON.parse(localStorage.getItem("digitalStoreRecent")||"[]").map(String).slice(0,8); } catch {}
+function saveRecent(){localStorage.setItem("digitalStoreRecent",JSON.stringify(recentIds.slice(0,8)));}
+function addAnnouncement(){
+  if($("storeAnnouncement"))return;
+  const bar=document.createElement("div");bar.id="storeAnnouncement";bar.className="store-announcement";
+  bar.innerHTML='<span>✨ عروض ومنتجات رقمية مميزة — تصفّح أحدث المنتجات الآن</span><button type="button" aria-label="إغلاق الإعلان">×</button>';
+  document.body.prepend(bar);bar.querySelector("button").addEventListener("click",()=>{bar.remove();sessionStorage.setItem("digitalStoreAnnouncementClosed","1");});
+  if(sessionStorage.getItem("digitalStoreAnnouncementClosed")==="1")bar.remove();
+}
+function addThemeToggle(){
+  const nav=document.querySelector(".nav-actions");if(!nav||$("featureThemeToggle"))return;
+  const saved=localStorage.getItem("digitalStoreTheme")||"dark";document.documentElement.dataset.storeTheme=saved;
+  const b=document.createElement("button");b.id="featureThemeToggle";b.type="button";b.className="btn btn-ghost";b.textContent=saved==="light"?"الوضع الداكن":"الوضع الفاتح";b.setAttribute("aria-label","تغيير مظهر المتجر");
+  b.addEventListener("click",()=>{const next=document.documentElement.dataset.storeTheme==="light"?"dark":"light";document.documentElement.dataset.storeTheme=next;localStorage.setItem("digitalStoreTheme",next);b.textContent=next==="light"?"الوضع الداكن":"الوضع الفاتح";});
+  nav.appendChild(b);
+}
+function addCompareButton(card,id){
+  if(card.querySelector(".feature-compare"))return;
+  const actions=card.querySelector(".product-actions");if(!actions)return;
+  const b=document.createElement("button");b.type="button";b.className="btn btn-ghost feature-compare";b.textContent=compareIds.has(id)?"✓ مقارنة":"＋ مقارنة";
+  b.addEventListener("click",()=>{if(compareIds.has(id))compareIds.delete(id);else if(compareIds.size>=3){note("يمكنك مقارنة 3 منتجات كحد أقصى.");return;}else compareIds.add(id);b.textContent=compareIds.has(id)?"✓ مقارنة":"＋ مقارنة";updateCompareBar();});
+  actions.appendChild(b);
+}
+function updateCompareBar(){
+  let bar=$("featureCompareBar");if(!bar){bar=document.createElement("div");bar.id="featureCompareBar";bar.className="feature-compare-bar";document.body.appendChild(bar);}
+  bar.innerHTML=compareIds.size?'<span>تم اختيار '+compareIds.size+' منتجات للمقارنة</span><button type="button" class="btn btn-gold" id="featureCompareOpen">قارن الآن</button><button type="button" class="icon-btn" id="featureCompareClear">مسح</button>':"";
+  bar.style.display=compareIds.size?"flex":"none";
+  $("featureCompareOpen")?.addEventListener("click",showComparison);
+  $("featureCompareClear")?.addEventListener("click",()=>{compareIds.clear();document.querySelectorAll(".feature-compare").forEach(b=>b.textContent="＋ مقارنة");updateCompareBar();});
+}
+function showComparison(){
+  const chosen=products.filter(p=>compareIds.has(String(p.id)));if(!chosen.length)return;
+  let modal=$("featureCompareModal");
+  if(!modal){modal=document.createElement("div");modal.id="featureCompareModal";modal.className="feature-modal";document.body.appendChild(modal);}
+  const fields=[["السعر",p=>money(p.price)],["التصنيف",p=>p.category||"—"],["الوصف",p=>p.description||"—"],["التوفر",p=>p.available?"متوفر":"غير متوفر"],["المميزات",p=>(Array.isArray(p.features)?p.features.join("، "):"—")||"—"]];
+  modal.innerHTML='<div class="feature-modal-card"><div class="feature-modal-head"><strong>مقارنة المنتجات</strong><button class="icon-btn" id="featureCompareClose" type="button">✕</button></div><div class="compare-table-wrap"><table class="compare-table"><thead><tr><th>المقارنة</th>'+chosen.map(p=>'<th>'+esc(p.name)+'</th>').join("")+'</tr></thead><tbody>'+fields.map(([label,fn])=>'<tr><th>'+label+'</th>'+chosen.map(p=>'<td>'+esc(fn(p))+'</td>').join("")+'</tr>').join("")+'</tbody></table></div></div>';
+  modal.classList.add("show");$("featureCompareClose").addEventListener("click",()=>modal.classList.remove("show"));modal.addEventListener("click",e=>{if(e.target===modal)modal.classList.remove("show");},{once:true});
+}
+function renderRecentlyViewed(){
+  let section=$("featureRecentSection");
+  if(!section){section=document.createElement("section");section.id="featureRecentSection";section.className="section";section.innerHTML='<div class="container"><div class="section-kicker">رجوع سريع</div><h2>شاهدتها مؤخراً</h2><p class="section-sub">المنتجات التي فتحت تفاصيلها مؤخراً على هذا الجهاز.</p><div class="products" id="featureRecentGrid"></div></div>';const productsSection=$("products");productsSection?.insertAdjacentElement("afterend",section);}
+  const grid=$("featureRecentGrid");if(!grid)return;
+  const recent=recentIds.map(id=>products.find(p=>String(p.id)===id)).filter(Boolean);
+  section.style.display=recent.length?"":"none";
+  grid.innerHTML=recent.map(p=>'<article class="product"><div class="product-art">'+(safeUrl(p.image_url)?'<img src="'+esc(safeUrl(p.image_url))+'" alt="'+esc(p.name)+'" style="width:100%;height:100%;object-fit:contain">':esc(p.icon||"📦"))+'</div><small class="category">'+esc(p.category||"")+'</small><h3>'+esc(p.name)+'</h3><div class="price-row"><span class="price">'+money(p.price)+'</span></div><button class="btn btn-gold feature-details" type="button" data-recent-open="'+esc(p.id)+'">عرض التفاصيل</button></article>').join("");
+  grid.querySelectorAll("[data-recent-open]").forEach(b=>b.addEventListener("click",()=>openDetails(b.dataset.recentOpen)));
+}
+
 async function init(){
   const [productRes,settingsRes]=await Promise.all([db.from("products").select("id,name,category_id,price,old_price,description,icon,image_url,features,available,categories(name)").eq("available",true),db.from("store_settings").select("whatsapp").eq("id",1).maybeSingle()]);
   if(!productRes.error)products=productRes.data.map(p=>({...p,category:p.categories?.name||""}));
   if(settingsRes.data?.whatsapp)whatsappNumber=String(settingsRes.data.whatsapp).replace(/\D/g,"");
-  addFavoritesControl();addCartExtras();addTrackingSection();
+  addFavoritesControl();addCartExtras();addTrackingSection();addAnnouncement();addThemeToggle();renderRecentlyViewed();updateCompareBar();
   if(location.hash.startsWith("#product-"))openDetails(decodeURIComponent(location.hash.slice(9)));
   const grid=$("productsGrid");if(grid){new MutationObserver(decorateCards).observe(grid,{childList:true,subtree:true});decorateCards();}
 }
