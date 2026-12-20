@@ -115,6 +115,12 @@ body{background:#080f1e}
     .add-form{padding:16px;margin:12px 0 18px;border:1px solid #f0c86935;border-radius:15px;background:#142039}
     .status-on{color:#54d6a0!important;border-color:#54d6a055!important}
     .status-off{color:#ff9292!important;border-color:#ff929255!important}
+
+.admin-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0 18px}
+.stat-card{padding:14px;border:1px solid var(--line);border-radius:13px;background:#0b1425;display:grid;gap:5px}
+.stat-card small{color:var(--muted);font-size:12px}.stat-card strong{font-size:22px;color:var(--gold)}
+@media(max-width:580px){.admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 </style>
 </head>
 <body>
@@ -131,6 +137,7 @@ body{background:#080f1e}
       <div id="adminWelcome" hidden>
         <div class="admin-wrap manage" style="margin:0;padding:0;border:0;background:transparent">
           <p class="admin-note">تم التحقق من صلاحية المالك. التغييرات تحفظ مباشرة في قاعدة البيانات.</p>
+          <div id="adminStoreStats" class="admin-stats"><div class="stat-card"><small>إجمالي المنتجات</small><strong id="statProducts">—</strong></div><div class="stat-card"><small>المنتجات المتاحة</small><strong id="statAvailable">—</strong></div><div class="stat-card"><small>الطلبات</small><strong id="statOrders">—</strong></div><div class="stat-card"><small>إجمالي المبيعات المسجلة</small><strong id="statRevenue">—</strong></div><div class="stat-card"><small>بانتظار التأكيد</small><strong id="statPending">—</strong></div><div class="stat-card"><small>التقييمات</small><strong id="statReviews">—</strong></div></div>
           <div class="admin-tabs">
             <button class="btn btn-ghost active" data-admin-tab="products" type="button">المنتجات</button>
             <button class="btn btn-ghost" data-admin-tab="categories" type="button">التصنيفات</button>
@@ -243,7 +250,22 @@ function escapeHtml(value){return String(value).replace(/[&<>"']/g,c=>({"&":"&am
         adminMessage("تم تحديث بيانات الإدارة.");
       }catch(e){adminMessage("تعذر تحديث البيانات: "+(e.message||e));}
     }
-    async function loadFeatureAdminData(){await Promise.all([loadCoupons(),loadOrders(),loadReviews()]);}
+    async function loadFeatureAdminData(){await Promise.all([loadCoupons(),loadOrders(),loadReviews(),loadStoreStats()]);}
+    async function loadStoreStats(){
+      const [p,o,r]=await Promise.all([
+        supabase.from("products").select("id,available"),
+        supabase.from("store_orders").select("total,status"),
+        supabase.from("product_reviews").select("id")
+      ]);
+      if(p.error||o.error||r.error){adminMessage("تعذر تحميل بعض الإحصائيات.");return;}
+      const orders=o.data||[],products=p.data||[];
+      $("statProducts").textContent=products.length;
+      $("statAvailable").textContent=products.filter(x=>x.available).length;
+      $("statOrders").textContent=orders.length;
+      $("statRevenue").textContent=money(orders.filter(x=>x.status!=="cancelled").reduce((s,x)=>s+Number(x.total||0),0));
+      $("statPending").textContent=orders.filter(x=>x.status==="pending").length;
+      $("statReviews").textContent=(r.data||[]).length;
+    }
     async function loadCoupons(){
       const {data,error}=await supabase.from("discount_codes").select("*").order("created_at",{ascending:false});
       if(error){$("adminCouponList").textContent="تعذر تحميل الأكواد: "+error.message;return;}
