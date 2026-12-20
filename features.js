@@ -84,7 +84,7 @@ async function cartSubtotal(){
 async function applyCoupon(){
   const code=$("featureCoupon").value.trim().toUpperCase();if(!code){discount=null;$("featureCouponStatus").textContent="";return;}
   const subtotal=await cartSubtotal();const {data,error}=await db.rpc("preview_discount_code",{p_code:code,p_subtotal:subtotal});
-  if(error||!data?.valid){discount=null;$("featureCouponStatus").textContent=data?.message||"تعذر التحقق من الكود.";return;}
+  if(error||!data?.valid){discount=null;$("featureCouponStatus").textContent=data?.message||"تعذر التحقق من الكود.";const total=$("cartTotal");if(total)total.textContent=money(subtotal);return;}
   discount={code,amount:Number(data.discount_amount)};$("featureCouponStatus").textContent="تم تطبيق الخصم: "+money(discount.amount);
   $("cartTotal").textContent=money(Number(data.total));
 }
