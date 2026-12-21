@@ -202,7 +202,7 @@ body{background:#080f1e}
               <select class="field" id="pCategory" required></select>
               <input class="field" id="pPrice" type="number" min="0" step="0.01" placeholder="السعر الحالي" required>
               <input class="field" id="pOldPrice" type="number" min="0" step="0.01" placeholder="السعر السابق (اختياري)">
-              <label class="admin-note wide" for="pIcon">رمز المنتج البديل (إيموجي يظهر تلقائياً إذا لم توجد صورة أو تعذر تحميلها)</label><input class="field" id="pIcon" list="productEmojiOptions" placeholder="اختر أو اكتب إيموجي مثل 📦 🎨 💻" value="📦"><datalist id="productEmojiOptions"><option value="📦"><option value="🎨"><option value="💻"><option value="📱"><option value="🧩"><option value="🛠️"><option value="📄"><option value="⭐"><option value="🎁"><option value="🚀"></datalist>
+              <label class="admin-note wide" for="pIcon">رمز المنتج البديل (إيموجي يظهر تلقائياً إذا لم توجد صورة أو تعذر تحميلها)</label><input class="field" id="pIcon" list="productEmojiOptions" placeholder="اختر أو اكتب إيموجي مثل 📦 🎨 💻" value=""><datalist id="productEmojiOptions"><option value="📦"><option value="🎨"><option value="💻"><option value="📱"><option value="🧩"><option value="🛠️"><option value="📄"><option value="⭐"><option value="🎁"><option value="🚀"></datalist>
               <input class="field" id="pImage" type="url" placeholder="رابط صورة المنتج (اختياري)">
               <textarea class="field wide" id="pDescription" rows="2" placeholder="وصف المنتج"></textarea>
               <textarea class="field wide" id="pFeatures" rows="3" placeholder="مميزات المنتج — كل ميزة في سطر"></textarea>
@@ -378,7 +378,7 @@ function escapeHtml(value){return String(value).replace(/[&<>"']/g,c=>({"&":"&am
       $("adminFaqList").innerHTML=FAQ.map(f=>'<div class="admin-row"><div><strong>'+escapeHtml(f.q)+'</strong><small>'+escapeHtml(f.a)+'</small></div><div class="admin-row-actions"><button class="btn btn-ghost" data-edit-faq="'+f.id+'">تعديل</button><button class="btn btn-ghost" data-delete-faq="'+f.id+'">حذف</button></div></div>').join("")||'<p class="admin-note">لا توجد أسئلة.</p>';
     }
     function clearProductForm(){
-      $("productForm").reset();$("editProductId").value="";$("pIcon").value="📦";$("pAvailable").checked=true;$("productSave").textContent="حفظ المنتج";$("productForm").hidden=true;fillProductCategories();
+      $("productForm").reset();$("editProductId").value="";$("pIcon").value="";$("pAvailable").checked=true;$("productSave").textContent="حفظ المنتج";$("productForm").hidden=true;fillProductCategories();
     }
     function editProduct(id){
       const p=PRODUCTS.find(x=>x.id===String(id));if(!p)return;
@@ -388,7 +388,7 @@ function escapeHtml(value){return String(value).replace(/[&<>"']/g,c=>({"&":"&am
       e.preventDefault();
       if(!ADMIN_CATEGORIES.length){adminMessage("أضف تصنيفاً أولاً قبل إضافة المنتجات.");return;}
       const id=$("editProductId").value;
-      const payload={name:$("pName").value.trim(),category_id:Number($("pCategory").value),price:Number($("pPrice").value),old_price:Number($("pOldPrice").value||0),icon:$("pIcon").value.trim()||"📦",image_url:$("pImage").value.trim()||null,description:$("pDescription").value.trim(),features:$("pFeatures").value.split("\n").map(x=>x.trim()).filter(Boolean),available:$("pAvailable").checked};
+      const payload={name:$("pName").value.trim(),category_id:Number($("pCategory").value),price:Number($("pPrice").value),old_price:Number($("pOldPrice").value||0),icon:$("pIcon").value.trim(),image_url:$("pImage").value.trim()||null,description:$("pDescription").value.trim(),features:$("pFeatures").value.split("\n").map(x=>x.trim()).filter(Boolean),available:$("pAvailable").checked};
       try{
         const result=id?await supabase.from("products").update(payload).eq("id",id):await supabase.from("products").insert(payload);
         if(result.error)throw result.error;
