@@ -203,7 +203,7 @@ body{background:#080f1e}
               <input class="field" id="pPrice" type="number" min="0" step="0.01" placeholder="السعر الحالي" required>
               <input class="field" id="pOldPrice" type="number" min="0" step="0.01" placeholder="السعر السابق (اختياري)">
               <label class="admin-note wide" for="pIcon">رمز المنتج البديل (إيموجي يظهر تلقائياً إذا لم توجد صورة أو تعذر تحميلها)</label><input class="field" id="pIcon" list="productEmojiOptions" placeholder="اختر أو اكتب إيموجي مثل 📦 🎨 💻" value=""><datalist id="productEmojiOptions"><option value="📦"><option value="🎨"><option value="💻"><option value="📱"><option value="🧩"><option value="🛠️"><option value="📄"><option value="⭐"><option value="🎁"><option value="🚀"></datalist>
-              <input class="field" id="pImage" type="url" placeholder="رابط صورة المنتج (اختياري)">
+              <input class="field wide" id="pImage" type="url" placeholder="رابط صورة المنتج (اختياري)"><label class="admin-note wide" for="pImageFile">أو ارفع صورة من جهازك (PNG / JPG / WEBP — حتى 5 ميجابايت)</label><input class="field wide" id="pImageFile" type="file" accept="image/png,image/jpeg,image/webp"><img id="pImagePreview" alt="معاينة صورة المنتج" hidden style="width:150px;height:110px;object-fit:contain;border:1px solid var(--line);border-radius:12px;padding:6px;background:#0d1729">
               <textarea class="field wide" id="pDescription" rows="2" placeholder="وصف المنتج"></textarea>
               <textarea class="field wide" id="pFeatures" rows="3" placeholder="مميزات المنتج — كل ميزة في سطر"></textarea>
               <label class="admin-note wide"><input type="checkbox" id="pAvailable" checked> المنتج متاح للبيع</label>
@@ -384,12 +384,29 @@ function escapeHtml(value){return String(value).replace(/[&<>"']/g,c=>({"&":"&am
       const p=PRODUCTS.find(x=>x.id===String(id));if(!p)return;
       $("editProductId").value=p.id;$("pName").value=p.name;$("pPrice").value=p.price;$("pOldPrice").value=p.oldPrice||"";$("pIcon").value=p.icon;$("pImage").value=p.imageUrl;$("pDescription").value=p.description;$("pFeatures").value=p.features.join("\n");$("pAvailable").checked=p.available;fillProductCategories(p.categoryId);$("productSave").textContent="حفظ التعديلات";$("productForm").hidden=false;$("productForm").scrollIntoView({behavior:"smooth",block:"start"});
     }
+    $("pImageFile").addEventListener("change",e=>{
+      const file=e.target.files?.[0],preview=$("pImagePreview");
+      if(!file){preview.hidden=true;return;}
+      if(!/^image\/(png|jpeg|webp)$/.test(file.type)||file.size>5*1024*1024){e.target.value="";preview.hidden=true;adminMessage("اختر صورة PNG أو JPG أو WEBP بحجم لا يتجاوز 5 ميجابايت.");return;}
+      preview.src=URL.createObjectURL(file);preview.hidden=false;
+    });
     $("productForm").addEventListener("submit",async e=>{
       e.preventDefault();
       if(!ADMIN_CATEGORIES.length){adminMessage("أضف تصنيفاً أولاً قبل إضافة المنتجات.");return;}
       const id=$("editProductId").value;
+      const selectedImage=$("pImageFile").files?.[0];
       const payload={name:$("pName").value.trim(),category_id:Number($("pCategory").value),price:Number($("pPrice").value),old_price:Number($("pOldPrice").value||0),icon:$("pIcon").value.trim(),image_url:$("pImage").value.trim()||null,description:$("pDescription").value.trim(),features:$("pFeatures").value.split("\n").map(x=>x.trim()).filter(Boolean),available:$("pAvailable").checked};
       try{
+        if(selectedImage){
+          if(!/^image\/(png|jpeg|webp)$/.test(selectedImage.type)||selectedImage.size>5*1024*1024)throw new Error("الصورة يجب أن تكون PNG أو JPG أو WEBP وبحجم لا يتجاوز 5 ميجابايت.");
+          const ext=selectedImage.type==="image/jpeg"?"jpg":selectedImage.type.split("/")[1];
+          const path="products/"+(crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random().toString(36).slice(2))+"."+ext;
+          const {error:uploadError}=await supabase.storage.from("store-images").upload(path,selectedImage,{contentType:selectedImage.type,upsert:false,cacheControl:"3600"});
+          if(uploadError)throw new Error("تعذر رفع صورة المنتج: "+uploadError.message);
+          const {data:publicData}=supabase.storage.from("store-images").getPublicUrl(path);
+          if(!publicData?.publicUrl)throw new Error("تعذر إنشاء رابط صورة المنتج.");
+          payload.image_url=publicData.publicUrl;
+        }
         const result=id?await supabase.from("products").update(payload).eq("id",id):await supabase.from("products").insert(payload);
         if(result.error)throw result.error;
         clearProductForm();await refreshAdminData();adminMessage(id?"تم تعديل المنتج بنجاح.":"تمت إضافة المنتج بنجاح.");
