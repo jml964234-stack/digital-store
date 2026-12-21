@@ -16,10 +16,10 @@ begin
     raise exception 'غير مصرح: هذه العملية متاحة لمالك المتجر فقط.';
   end if;
 
-  delete from public.store_orders;
+  delete from public.store_orders where true;
   get diagnostics deleted_orders = row_count;
 
-  delete from public.product_reviews;
+  delete from public.product_reviews where true;
   get diagnostics deleted_reviews = row_count;
 
   return jsonb_build_object(
