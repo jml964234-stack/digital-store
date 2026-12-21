@@ -127,6 +127,7 @@ body{background:#080f1e}
 .announcement-admin-preview strong{font-size:22px;color:#ffe6a0}.announcement-admin-preview p{margin:3px 0;color:#c5d0df;font-size:13px}.announcement-admin-preview small{color:#9aa8bd}
 .announcement-editor label{display:grid;gap:7px}.announcement-editor .field{margin-top:3px}
 @media(max-width:650px){.announcement-admin-preview strong{font-size:18px}}
+#resetStoreStats:disabled{opacity:.6;cursor:wait}
 </style>
 </head>
 <body>
@@ -143,7 +144,7 @@ body{background:#080f1e}
       <div id="adminWelcome" hidden>
         <div class="admin-wrap manage" style="margin:0;padding:0;border:0;background:transparent">
           <p class="admin-note">تم التحقق من صلاحية المالك. التغييرات تحفظ مباشرة في قاعدة البيانات.</p>
-          <div id="adminStoreStats" class="admin-stats"><div class="stat-card"><small>إجمالي المنتجات</small><strong id="statProducts">—</strong></div><div class="stat-card"><small>المنتجات المتاحة</small><strong id="statAvailable">—</strong></div><div class="stat-card"><small>الطلبات</small><strong id="statOrders">—</strong></div><div class="stat-card"><small>إجمالي المبيعات المسجلة</small><strong id="statRevenue">—</strong></div><div class="stat-card"><small>بانتظار التأكيد</small><strong id="statPending">—</strong></div><div class="stat-card"><small>التقييمات</small><strong id="statReviews">—</strong></div></div>
+          <div id="adminStoreStats" class="admin-stats"><div class="stat-card"><small>إجمالي المنتجات</small><strong id="statProducts">—</strong></div><div class="stat-card"><small>المنتجات المتاحة</small><strong id="statAvailable">—</strong></div><div class="stat-card"><small>الطلبات</small><strong id="statOrders">—</strong></div><div class="stat-card"><small>إجمالي المبيعات المسجلة</small><strong id="statRevenue">—</strong></div><div class="stat-card"><small>بانتظار التأكيد</small><strong id="statPending">—</strong></div><div class="stat-card"><small>التقييمات</small><strong id="statReviews">—</strong></div></div><div class="admin-actions" style="grid-column:1/-1;margin:0 0 16px"><button class="btn btn-ghost" id="resetStoreStats" type="button" style="border-color:#ff929255;color:#ffb0b0">إعادة ضبط الإحصائيات</button><small class="admin-note">يحذف سجلات الطلبات والتقييمات فقط، ولا يمس المنتجات والتصنيفات.</small></div>
           <div class="admin-tabs">
             <button class="btn btn-ghost active" data-admin-tab="products" type="button">المنتجات</button>
             <button class="btn btn-ghost" data-admin-tab="categories" type="button">التصنيفات</button>
@@ -507,6 +508,21 @@ function escapeHtml(value){return String(value).replace(/[&<>"']/g,c=>({"&":"&am
         const file=e.dataTransfer.files&&e.dataTransfer.files[0];if(!file)return;
         const transfer=new DataTransfer();transfer.items.add(file);input.files=transfer.files;previewSelectedImage(key,file);
       });
+    });
+    $("resetStoreStats").addEventListener("click",async()=>{
+      const confirmed=window.confirm("تنبيه: سيتم حذف جميع سجلات الطلبات والتقييمات نهائياً، وسيصبح إجمالي المبيعات وعدد الطلبات والتقييمات صفراً. المنتجات والتصنيفات وأكواد الخصم لن تتأثر. هل تريد المتابعة؟");
+      if(!confirmed)return;
+      const phrase=window.prompt('للتأكيد اكتب كلمة "تصفير" كما هي:');
+      if(phrase!=="تصفير"){adminMessage("تم إلغاء العملية؛ لم يتم حذف أي بيانات.");return;}
+      const button=$("resetStoreStats");button.disabled=true;button.textContent="جارٍ تصفير الإحصائيات...";
+      try{
+        const {data,error}=await supabase.rpc("reset_store_statistics");
+        if(error)throw error;
+        await loadFeatureAdminData();
+        adminMessage("تمت إعادة ضبط الإحصائيات. حُذفت "+Number(data?.deleted_orders||0)+" طلبات و"+Number(data?.deleted_reviews||0)+" تقييمات.");
+      }catch(error){
+        adminMessage("تعذر تصفير الإحصائيات: "+(error.message||error)+" — تأكد من تشغيل ملف reset-store-statistics.sql في Supabase.");
+      }finally{button.disabled=false;button.textContent="إعادة ضبط الإحصائيات";}
     });
     $("adminRefresh").addEventListener("click",refreshAdminData);
 
