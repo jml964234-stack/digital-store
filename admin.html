@@ -170,6 +170,12 @@ body{background:#080f1e}
   #adminWelcome .admin-stats{grid-template-columns:1fr}
 }
 
+
+.product-upload-zone{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;min-height:175px;padding:22px;border:1.5px dashed rgba(212,175,96,.55);border-radius:16px;background:linear-gradient(145deg,rgba(212,175,96,.08),rgba(255,255,255,.025));text-align:center;cursor:pointer;transition:border-color .2s,background .2s,transform .2s;color:var(--text,#fff)}
+.product-upload-zone:hover,.product-upload-zone:focus,.product-upload-zone.drag-over{outline:none;border-color:#d4af60;background:rgba(212,175,96,.14);transform:translateY(-1px)}
+.product-upload-zone .upload-zone-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:rgba(212,175,96,.16);color:#e4c27b;font-size:25px}
+.product-upload-zone strong{font-size:14px}.product-upload-zone #pImagePreview{display:block;max-width:100%;width:auto;height:auto;max-height:180px;object-fit:contain;border-radius:12px;margin-top:5px}
+.product-upload-zone #pImagePreview[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -203,7 +209,7 @@ body{background:#080f1e}
               <input class="field" id="pPrice" type="number" min="0" step="0.01" placeholder="السعر الحالي" required>
               <input class="field" id="pOldPrice" type="number" min="0" step="0.01" placeholder="السعر السابق (اختياري)">
               <label class="admin-note wide" for="pIcon">رمز المنتج البديل (إيموجي يظهر تلقائياً إذا لم توجد صورة أو تعذر تحميلها)</label><input class="field" id="pIcon" list="productEmojiOptions" placeholder="اختر أو اكتب إيموجي مثل 📦 🎨 💻" value=""><datalist id="productEmojiOptions"><option value="📦"><option value="🎨"><option value="💻"><option value="📱"><option value="🧩"><option value="🛠️"><option value="📄"><option value="⭐"><option value="🎁"><option value="🚀"></datalist>
-              <input class="field wide" id="pImage" type="url" placeholder="رابط صورة المنتج (اختياري)"><label class="admin-note wide" for="pImageFile">أو ارفع صورة من جهازك (PNG / JPG / WEBP — حتى 5 ميجابايت)</label><input class="field wide" id="pImageFile" type="file" accept="image/png,image/jpeg,image/webp"><img id="pImagePreview" alt="معاينة صورة المنتج" hidden style="width:150px;height:110px;object-fit:contain;border:1px solid var(--line);border-radius:12px;padding:6px;background:#0d1729">
+              <input class="field wide" id="pImage" type="url" placeholder="رابط صورة المنتج (اختياري)"><div class="product-upload-zone wide" id="productDropZone" role="button" tabindex="0" aria-label="اختر صورة المنتج أو أفلتها هنا"><input id="pImageFile" type="file" accept="image/png,image/jpeg,image/webp" hidden><span class="upload-zone-icon">⇧</span><strong id="productUploadTitle">اسحب صورة المنتج وأفلتها هنا</strong><span class="admin-note">أو اضغط لاختيار صورة من جهازك</span><small class="admin-note">PNG · JPG · WEBP — حتى 5 ميجابايت</small><img id="pImagePreview" alt="معاينة صورة المنتج" hidden></div>
               <textarea class="field wide" id="pDescription" rows="2" placeholder="وصف المنتج"></textarea>
               <textarea class="field wide" id="pFeatures" rows="3" placeholder="مميزات المنتج — كل ميزة في سطر"></textarea>
               <label class="admin-note wide"><input type="checkbox" id="pAvailable" checked> المنتج متاح للبيع</label>
@@ -378,17 +384,30 @@ function escapeHtml(value){return String(value).replace(/[&<>"']/g,c=>({"&":"&am
       $("adminFaqList").innerHTML=FAQ.map(f=>'<div class="admin-row"><div><strong>'+escapeHtml(f.q)+'</strong><small>'+escapeHtml(f.a)+'</small></div><div class="admin-row-actions"><button class="btn btn-ghost" data-edit-faq="'+f.id+'">تعديل</button><button class="btn btn-ghost" data-delete-faq="'+f.id+'">حذف</button></div></div>').join("")||'<p class="admin-note">لا توجد أسئلة.</p>';
     }
     function clearProductForm(){
-      $("productForm").reset();$("editProductId").value="";$("pIcon").value="";$("pAvailable").checked=true;$("productSave").textContent="حفظ المنتج";$("productForm").hidden=true;fillProductCategories();
+      $("productForm").reset();$("editProductId").value="";$("pIcon").value="";$("pAvailable").checked=true;$("pImagePreview").hidden=true;$("productUploadTitle").textContent="اسحب صورة المنتج وأفلتها هنا";$("productSave").textContent="حفظ المنتج";$("productForm").hidden=true;fillProductCategories();
     }
     function editProduct(id){
       const p=PRODUCTS.find(x=>x.id===String(id));if(!p)return;
       $("editProductId").value=p.id;$("pName").value=p.name;$("pPrice").value=p.price;$("pOldPrice").value=p.oldPrice||"";$("pIcon").value=p.icon;$("pImage").value=p.imageUrl;$("pDescription").value=p.description;$("pFeatures").value=p.features.join("\n");$("pAvailable").checked=p.available;fillProductCategories(p.categoryId);$("productSave").textContent="حفظ التعديلات";$("productForm").hidden=false;$("productForm").scrollIntoView({behavior:"smooth",block:"start"});
     }
-    $("pImageFile").addEventListener("change",e=>{
-      const file=e.target.files?.[0],preview=$("pImagePreview");
-      if(!file){preview.hidden=true;return;}
-      if(!/^image\/(png|jpeg|webp)$/.test(file.type)||file.size>5*1024*1024){e.target.value="";preview.hidden=true;adminMessage("اختر صورة PNG أو JPG أو WEBP بحجم لا يتجاوز 5 ميجابايت.");return;}
-      preview.src=URL.createObjectURL(file);preview.hidden=false;
+    const productDropZone=$("productDropZone"),productFileInput=$("pImageFile");
+    function previewProductFile(file){
+      const preview=$("pImagePreview");
+      if(!file){preview.hidden=true;$("productUploadTitle").textContent="اسحب صورة المنتج وأفلتها هنا";return;}
+      if(!/^image\/(png|jpeg|webp)$/.test(file.type)||file.size>5*1024*1024){productFileInput.value="";preview.hidden=true;adminMessage("اختر صورة PNG أو JPG أو WEBP بحجم لا يتجاوز 5 ميجابايت.");return;}
+      if(preview.dataset.objectUrl)URL.revokeObjectURL(preview.dataset.objectUrl);
+      preview.dataset.objectUrl=URL.createObjectURL(file);preview.src=preview.dataset.objectUrl;preview.hidden=false;
+      $("productUploadTitle").textContent="تم اختيار الصورة: "+file.name;
+    }
+    productDropZone.addEventListener("click",e=>{if(e.target!==productFileInput)productFileInput.click();});
+    productDropZone.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();productFileInput.click();}});
+    productFileInput.addEventListener("change",e=>previewProductFile(e.target.files?.[0]));
+    ["dragenter","dragover"].forEach(name=>productDropZone.addEventListener(name,e=>{e.preventDefault();e.stopPropagation();productDropZone.classList.add("drag-over");}));
+    ["dragleave","dragend"].forEach(name=>productDropZone.addEventListener(name,e=>{e.preventDefault();e.stopPropagation();productDropZone.classList.remove("drag-over");}));
+    productDropZone.addEventListener("drop",e=>{
+      e.preventDefault();e.stopPropagation();productDropZone.classList.remove("drag-over");
+      const file=e.dataTransfer.files?.[0];if(!file)return;
+      const transfer=new DataTransfer();transfer.items.add(file);productFileInput.files=transfer.files;previewProductFile(file);
     });
     $("productForm").addEventListener("submit",async e=>{
       e.preventDefault();
