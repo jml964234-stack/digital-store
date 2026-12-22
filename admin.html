@@ -82,7 +82,7 @@ body{background:#080f1e}
 .image-setting label{font-weight:800;color:var(--gold)}
 .image-preview{width:100%;height:150px;object-fit:contain;background:#15223a;border:1px dashed var(--line);border-radius:12px;padding:8px;visibility:hidden}
 .wide-preview{object-fit:cover}
-.image-setting button{width:100%}
+.image-setting button{width:100%}.image-upload-status{min-height:42px;margin:0;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:#101a2d;color:var(--muted);font-size:12px;line-height:1.7}
 .image-dropzone{position:relative;display:grid;place-items:center;min-height:118px;padding:18px;text-align:center;border:2px dashed #52627d;border-radius:13px;background:#111e33;color:var(--text);cursor:pointer;transition:.2s}
 .image-dropzone:hover,.image-dropzone.drag-over{border-color:var(--gold);background:#182944}
 .image-dropzone .dropzone-copy{display:grid;gap:5px;pointer-events:none}
@@ -236,13 +236,13 @@ body{background:#080f1e}
           <section class="admin-section" id="admin-images">
             <div class="manage-head"><div><h3>صور الموقع والتطبيق</h3><p class="admin-note">ارفع صور الهوية البصرية. التغييرات تظهر لجميع الزوار بعد الحفظ.</p></div></div>
             <div class="admin-grid">
-              <div class="image-setting"><label>شعار المتجر</label><label class="image-dropzone" data-dropzone="logo" for="siteLogoFile"><input class="image-file-input" id="siteLogoFile" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"><span class="dropzone-copy"><strong>＋</strong><span>اختر شعار المتجر أو أفلت الصورة هنا</span><small>اضغط للاختيار أو اسحب الملف وأفلته</small></span></label><img class="image-preview" id="siteLogoPreview" alt="معاينة الشعار"><button class="btn btn-gold" type="button" data-save-image="logo">حفظ الشعار</button></div>
-              <div class="image-setting"><label>صورة البنر الرئيسي</label><label class="image-dropzone" data-dropzone="hero" for="heroImageFile"><input class="image-file-input" id="heroImageFile" type="file" accept="image/png,image/jpeg,image/webp"><span class="dropzone-copy"><strong>＋</strong><span>اختر صورة البنر أو أفلتها هنا</span><small>اضغط للاختيار أو اسحب الملف وأفلته</small></span></label><img class="image-preview wide-preview" id="heroImagePreview" alt="معاينة البنر"><button class="btn btn-gold" type="button" data-save-image="hero">حفظ صورة البنر</button></div>
-              <div class="image-setting"><label>خلفية الموقع</label><label class="image-dropzone" data-dropzone="background" for="backgroundImageFile"><input class="image-file-input" id="backgroundImageFile" type="file" accept="image/png,image/jpeg,image/webp"><span class="dropzone-copy"><strong>＋</strong><span>اختر صورة الخلفية أو أفلتها هنا</span><small>اضغط للاختيار أو اسحب الملف وأفلته</small></span></label><img class="image-preview wide-preview" id="backgroundImagePreview" alt="معاينة الخلفية"><button class="btn btn-gold" type="button" data-save-image="background">حفظ الخلفية</button></div>
-              <div class="image-setting"><label>صورة كيف يعمل الطلب</label><label class="image-dropzone" data-dropzone="how" for="howImageFile"><input class="image-file-input" id="howImageFile" type="file" accept="image/png,image/jpeg,image/webp"><span class="dropzone-copy"><strong>＋</strong><span>اختر صورة القسم أو أفلتها هنا</span><small>اضغط للاختيار أو اسحب الملف وأفلته</small></span></label><img class="image-preview wide-preview" id="howImagePreview" alt="معاينة خطوات الطلب"><button class="btn btn-gold" type="button" data-save-image="how">حفظ الصورة</button></div>
-              <div class="image-setting"><label>صورة التطبيق (أيقونة/معاينة المشاركة)</label><label class="image-dropzone" data-dropzone="app" for="appImageFile"><input class="image-file-input" id="appImageFile" type="file" accept="image/png,image/jpeg,image/webp"><span class="dropzone-copy"><strong>＋</strong><span>اختر صورة التطبيق أو أفلتها هنا</span><small>اضغط للاختيار أو اسحب الملف وأفلته</small></span></label><img class="image-preview" id="appImagePreview" alt="معاينة صورة التطبيق"><button class="btn btn-gold" type="button" data-save-image="app">حفظ صورة التطبيق</button></div>
+              <div class="image-setting"><label>شعار المتجر</label><label class="image-dropzone" data-dropzone="logo" for="siteLogoFile"><input class="image-file-input" id="siteLogoFile" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"><span class="dropzone-copy"><strong>＋</strong><span>اختر شعار المتجر أو أفلت الصورة هنا</span><small>اضغط للاختيار أو اسحب الملف وأفلته</small></span></label><img class="image-preview" id="siteLogoPreview" alt="معاينة الشعار"><p class="image-upload-status" id="imageUploadStatus-logo" role="status">يتم رفع الصورة وحفظها تلقائياً عند اختيارها.</p></div>
+              <div class="image-setting"><label>صورة البنر الرئيسي</label><label class="image-dropzone" data-dropzone="hero" for="heroImageFile"><input class="image-file-input" id="heroImageFile" type="file" accept="image/png,image/jpeg,image/webp"><span class="dropzone-copy"><strong>＋</strong><span>اختر صورة البنر أو أفلتها هنا</span><small>اضغط للاختيار أو اسحب الملف وأفلته</small></span></label><img class="image-preview wide-preview" id="heroImagePreview" alt="معاينة البنر"><p class="image-upload-status" id="imageUploadStatus-hero" role="status">يتم رفع الصورة وحفظها تلقائياً عند اختيارها.</p></div>
+              <div class="image-setting"><label>خلفية الموقع</label><label class="image-dropzone" data-dropzone="background" for="backgroundImageFile"><input class="image-file-input" id="backgroundImageFile" type="file" accept="image/png,image/jpeg,image/webp"><span class="dropzone-copy"><strong>＋</strong><span>اختر صورة الخلفية أو أفلتها هنا</span><small>اضغط للاختيار أو اسحب الملف وأفلته</small></span></label><img class="image-preview wide-preview" id="backgroundImagePreview" alt="معاينة الخلفية"><p class="image-upload-status" id="imageUploadStatus-background" role="status">يتم رفع الصورة وحفظها تلقائياً عند اختيارها.</p></div>
+              <div class="image-setting"><label>صورة كيف يعمل الطلب</label><label class="image-dropzone" data-dropzone="how" for="howImageFile"><input class="image-file-input" id="howImageFile" type="file" accept="image/png,image/jpeg,image/webp"><span class="dropzone-copy"><strong>＋</strong><span>اختر صورة القسم أو أفلتها هنا</span><small>اضغط للاختيار أو اسحب الملف وأفلته</small></span></label><img class="image-preview wide-preview" id="howImagePreview" alt="معاينة خطوات الطلب"><p class="image-upload-status" id="imageUploadStatus-how" role="status">يتم رفع الصورة وحفظها تلقائياً عند اختيارها.</p></div>
+              <div class="image-setting"><label>صورة التطبيق (أيقونة/معاينة المشاركة)</label><label class="image-dropzone" data-dropzone="app" for="appImageFile"><input class="image-file-input" id="appImageFile" type="file" accept="image/png,image/jpeg,image/webp"><span class="dropzone-copy"><strong>＋</strong><span>اختر صورة التطبيق أو أفلتها هنا</span><small>اضغط للاختيار أو اسحب الملف وأفلته</small></span></label><img class="image-preview" id="appImagePreview" alt="معاينة صورة التطبيق"><p class="image-upload-status" id="imageUploadStatus-app" role="status">يتم رفع الصورة وحفظها تلقائياً عند اختيارها.</p></div>
             </div>
-            <p class="admin-note" style="margin-top:14px">الحد الأقصى 5 ميجابايت لكل صورة. يفضّل WebP أو PNG، وصورة التطبيق مربعة.</p>
+            <p class="admin-note" style="margin-top:14px">يتم الرفع والحفظ تلقائياً بمجرد اختيار الصورة أو إفلاتها. الحد الأقصى للحجم الأصلي 15 ميجابايت؛ تُضغط الصور تلقائياً إلى WebP لتقليل الحجم مع الحفاظ على الجودة. ملفات SVG تُحفظ كما هي.</p>
           </section>
           <section class="admin-section" id="admin-coupons">
             <div class="manage-head"><div><h3>أكواد الخصم</h3><p class="admin-note">أنشئ أكواداً بنسبة مئوية أو مبلغ ثابت، وحدد تاريخ الانتهاء وعدد الاستخدامات.</p></div></div>
@@ -550,41 +550,82 @@ function escapeHtml(value){return String(value).replace(/[&<>"']/g,c=>({"&":"&am
         preview.src=url;preview.style.visibility=url?"visible":"hidden";
       }
     }
-    document.querySelectorAll("[data-save-image]").forEach(button=>button.addEventListener("click",async()=>{
-      const key=button.dataset.saveImage,file=$(IMAGE_INPUTS[key]).files[0];
-      if(!file){adminMessage("اختر صورة أولاً.");return;}
-      if(!/^image\/(png|jpeg|webp|svg\+xml)$/.test(file.type)||file.size>5*1024*1024){adminMessage("نوع الصورة غير مدعوم أو حجمها أكبر من 5 ميجابايت.");return;}
-      button.disabled=true;adminMessage("جارٍ رفع الصورة...");
-      try{
-        const ext={"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/svg+xml":"svg"}[file.type];
-        const path="site/"+key+"-"+Date.now()+"."+ext;
-        const {error:uploadError}=await supabase.storage.from("store-images").upload(path,file,{contentType:file.type,upsert:false,cacheControl:"31536000"});
-        if(uploadError)throw uploadError;
-        const {data}=supabase.storage.from("store-images").getPublicUrl(path),url=data.publicUrl;
-        const {error:updateError}=await supabase.from("store_settings").update({[IMAGE_FIELDS[key]]:url}).eq("id",1);
-        if(updateError)throw updateError;
-        currentSiteImages[IMAGE_FIELDS[key]]=url;$(IMAGE_PREVIEWS[key]).src=url;$(IMAGE_PREVIEWS[key]).style.visibility="visible";
-        adminMessage("تم رفع الصورة وحفظها. ستظهر للزوار بعد تحديث المتجر.");
-      }catch(error){adminMessage("تعذر رفع الصورة أو حفظها: "+(error.message||error));}
-      finally{button.disabled=false;}
-    }));
-    function previewSelectedImage(key,file){
-      if(!file)return;
-      if(!/^image\/(png|jpeg|webp|svg\+xml)$/.test(file.type)||file.size>5*1024*1024){adminMessage("نوع الصورة غير مدعوم أو حجمها أكبر من 5 ميجابايت.");return;}
-      const preview=$(IMAGE_PREVIEWS[key]);
-      if(preview.dataset.objectUrl)URL.revokeObjectURL(preview.dataset.objectUrl);
-      const objectUrl=URL.createObjectURL(file);preview.dataset.objectUrl=objectUrl;preview.src=objectUrl;preview.style.visibility="visible";
-      adminMessage("تم اختيار الصورة. اضغط زر الحفظ لرفعها.");
+    const imageUploadLocks=new Set();
+    function imageStatus(key,message,isError=false){
+      const node=$("imageUploadStatus-"+key);
+      if(node){node.textContent=message;node.style.color=isError?"#ff9292":"#9aa8bd";}
+      adminMessage(message);
     }
+    async function optimizeSiteImage(file,key){
+      if(file.type==="image/svg+xml")return file;
+      let bitmap;
+      try{bitmap=await createImageBitmap(file);}catch{throw new Error("تعذر قراءة الصورة. جرّب حفظها بصيغة PNG أو JPG أو WEBP.");}
+      try{
+        const maxSide=(key==="hero"||key==="background")?2200:1600;
+        const scale=Math.min(1,maxSide/Math.max(bitmap.width,bitmap.height));
+        const canvas=document.createElement("canvas");
+        canvas.width=Math.max(1,Math.round(bitmap.width*scale));
+        canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+        const ctx=canvas.getContext("2d",{alpha:true});
+        if(!ctx)throw new Error("المتصفح لا يدعم معالجة الصور.");
+        ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
+        let quality=.86,blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/webp",quality));
+        while(blob&&blob.size>1.8*1024*1024&&quality>.58){
+          quality-=.08;
+          blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/webp",quality));
+        }
+        if(!blob)throw new Error("تعذر تجهيز الصورة. جرّب صيغة أخرى.");
+        if(blob.size>3*1024*1024)throw new Error("الصورة ما زالت كبيرة بعد الضغط. قلّل أبعادها ثم أعد المحاولة.");
+        return new File([blob],(file.name.replace(/\.[^.]+$/,"")||key)+".webp",{type:"image/webp",lastModified:Date.now()});
+      }finally{bitmap.close?.();}
+    }
+    async function uploadSiteImage(key,file){
+      if(imageUploadLocks.has(key))return;
+      if(!file)return;
+      if(!/^image\/(png|jpeg|webp|svg\+xml)$/.test(file.type)||file.size>15*1024*1024){
+        imageStatus(key,"اختر PNG أو JPG أو WEBP أو SVG، وبحجم أصلي لا يتجاوز 15 ميجابايت.",true);return;
+      }
+      imageUploadLocks.add(key);
+      const input=$(IMAGE_INPUTS[key]),preview=$(IMAGE_PREVIEWS[key]);
+      const oldObjectUrl=preview.dataset.objectUrl;
+      try{
+        const objectUrl=URL.createObjectURL(file);
+        if(oldObjectUrl)URL.revokeObjectURL(oldObjectUrl);
+        preview.dataset.objectUrl=objectUrl;preview.src=objectUrl;preview.style.visibility="visible";
+        imageStatus(key,"جارٍ تجهيز الصورة وضغطها ثم رفعها تلقائياً...");
+        const ready=await optimizeSiteImage(file,key);
+        const ext=ready.type==="image/svg+xml"?"svg":"webp";
+        const path="site/"+key+"-"+(crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random().toString(36).slice(2))+"."+ext;
+        const {error:uploadError}=await supabase.storage.from("store-images").upload(path,ready,{contentType:ready.type,upsert:false,cacheControl:"31536000"});
+        if(uploadError)throw new Error("فشل رفع الملف إلى التخزين: "+uploadError.message);
+        const {data:publicData}=supabase.storage.from("store-images").getPublicUrl(path);
+        if(!publicData?.publicUrl)throw new Error("تعذر إنشاء رابط الصورة.");
+        const {error:updateError}=await supabase.from("store_settings").update({[IMAGE_FIELDS[key]]:publicData.publicUrl}).eq("id",1);
+        if(updateError){
+          await supabase.storage.from("store-images").remove([path]);
+          throw new Error("تم رفع الملف لكن تعذر حفظه في إعدادات الموقع: "+updateError.message);
+        }
+        currentSiteImages[IMAGE_FIELDS[key]]=publicData.publicUrl;
+        preview.src=publicData.publicUrl;
+        if(preview.dataset.objectUrl){URL.revokeObjectURL(preview.dataset.objectUrl);delete preview.dataset.objectUrl;}
+        preview.style.visibility="visible";
+        input.value="";
+        imageStatus(key,"تم رفع الصورة وحفظها تلقائياً بنجاح. حجمها بعد التجهيز: "+(ready.size/1024/1024).toFixed(2)+" ميجابايت.");
+      }catch(error){
+        imageStatus(key,"تعذر رفع الصورة: "+(error.message||error),true);
+      }finally{
+        imageUploadLocks.delete(key);
+      }
+    }
+    function previewSelectedImage(key,file){uploadSiteImage(key,file);}
     Object.keys(IMAGE_INPUTS).forEach(key=>{
       const input=$(IMAGE_INPUTS[key]),zone=document.querySelector('[data-dropzone="'+key+'"]');
-      input.addEventListener("change",e=>previewSelectedImage(key,e.target.files[0]));
+      input.addEventListener("change",e=>uploadSiteImage(key,e.target.files?.[0]));
       ["dragenter","dragover"].forEach(eventName=>zone.addEventListener(eventName,e=>{e.preventDefault();e.stopPropagation();zone.classList.add("drag-over");}));
       ["dragleave","dragend"].forEach(eventName=>zone.addEventListener(eventName,e=>{e.preventDefault();zone.classList.remove("drag-over");}));
       zone.addEventListener("drop",e=>{
         e.preventDefault();e.stopPropagation();zone.classList.remove("drag-over");
-        const file=e.dataTransfer.files&&e.dataTransfer.files[0];if(!file)return;
-        const transfer=new DataTransfer();transfer.items.add(file);input.files=transfer.files;previewSelectedImage(key,file);
+        const file=e.dataTransfer.files?.[0];if(file)uploadSiteImage(key,file);
       });
     });
     $("resetStoreStats").addEventListener("click",async()=>{
