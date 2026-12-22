@@ -1,2 +1,2 @@
-# digital-store
-Arabic Digital Store
+# MIDAD
+متجر مِداد للمنتجات الرقمية والخدمات الإبداعية.
